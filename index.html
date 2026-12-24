@@ -1,1425 +1,419 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>REDACT — Daily Classified Riddle</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          },
-          colors: {
-            obsidian: '#0b0d11',
-            dossier: '#f2efe9',
-            dossierDark: '#e4dfd5',
-            ink: '#14161a',
-            amberAccent: '#f59e0b',
-            amberHover: '#d97706',
-            stampRed: '#b91c1c',
-          }
-        }
-      }
-    };
-  </script>
+  <title>Redact</title>
   <style>
-    /* Base background & subtle tactical grid */
+    :root {
+      --bg: #0b0d10;
+      --panel: #12161c;
+      --paper: #f3efe6;
+      --ink: #141414;
+      --muted: #5a5a5a;
+      --accent: #f5b700;
+      --crimson: #c81e1e;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --hard: #dc2626;
+      --border: #272e3a;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b0d11;
-      color: #f4f4f5;
-      background-image:
-        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(11, 13, 17, 0.92), rgba(11, 13, 17, 1));
-      background-size: 24px 24px, 100% 100%;
-      min-height: 100vh;
-      overflow-x: hidden;
+      margin: 0;
+      background: var(--bg);
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 20px 14px 48px;
     }
-
-    /* Neo-brutalist dossier card */
-    .dossier-card {
-      background-color: #f2efe9;
-      color: #14161a;
-      border: 3px solid #14161a;
-      box-shadow: 10px 10px 0px #000000, 0 24px 48px rgba(0, 0, 0, 0.7);
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
     }
-
-    /* Weekend / TOP SECRET crimson dossier border */
-    .dossier-card.top-secret {
-      border-color: #b91c1c;
-      box-shadow: 10px 10px 0px #450a0a, 0 24px 52px rgba(185, 28, 28, 0.25);
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      background: var(--accent); color: #111; font-weight: 900;
+      padding: 6px 10px; border-radius: 4px; letter-spacing: 0.08em;
     }
-
-    /* Subtle ruled paper lines */
-    .paper-lines {
-      background-image: repeating-linear-gradient(
-        transparent,
-        transparent 38px,
-        rgba(20, 22, 26, 0.06) 38px,
-        rgba(20, 22, 26, 0.06) 39px
-      );
+    .sub { font-size: 12px; color: #9ca3af; font-family: ui-monospace, monospace; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--panel); color: #e5e7eb; border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;
     }
-
-    /* Interactive Redaction Bar */
+    button:hover:not(:disabled) { border-color: #6b7280; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; margin-bottom: 14px;
+      font-family: ui-monospace, monospace; font-size: 13px;
+    }
+    .dossier {
+      background: var(--paper); color: var(--ink); border-radius: 8px;
+      padding: 22px; border: 2px solid #d6d0c4;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    }
+    .dossier.top-secret { border-color: var(--crimson); }
+    .meta-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap; font-family: ui-monospace, monospace;
+      font-size: 12px; margin-bottom: 12px;
+    }
+    .badges { display: flex; gap: 8px; align-items: center; }
+    .tier {
+      border: 1.5px solid var(--ink); padding: 3px 8px; font-weight: 800;
+      border-radius: 4px;
+    }
+    .tier.top-secret { border-color: var(--crimson); color: var(--crimson); }
+    .score-pill {
+      background: var(--ink); color: var(--accent); padding: 4px 10px;
+      border-radius: 4px; font-weight: 800;
+    }
+    .how-to-play {
+      background: #e9e3d5; border-left: 4px solid var(--ink);
+      padding: 9px 12px; font-size: 13px; line-height: 1.4; margin-bottom: 14px;
+    }
+    .legend {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+      font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted);
+      border-top: 1px solid #d6d0c4; border-bottom: 1px solid #d6d0c4;
+      padding: 8px 0; margin-bottom: 16px;
+    }
+    .riddle-text {
+      font-size: 21px; line-height: 2.15; margin: 14px 0 20px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
     .redact-bar {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #111317;
-      color: transparent;
-      border: 1.5px solid #111317;
-      border-radius: 3px;
-      padding: 0.04em 0.35em;
-      margin: 0.1em 0.12em;
-      cursor: pointer;
-      user-select: none;
-      vertical-align: baseline;
-      line-height: 1.4;
-      position: relative;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative; display: inline-flex; align-items: center;
+      justify-content: center; min-width: 54px; height: 34px; padding: 0 8px;
+      background: #141414; color: #fff; border: none; border-radius: 4px;
+      border-bottom: 3px solid var(--ok); font-family: ui-monospace, monospace;
+      font-size: 12px; font-weight: 700;
     }
-
-    .redact-bar:hover:not(:disabled),
-    .redact-bar:focus-visible:not(:disabled) {
-      background-color: #232730;
-      outline: none;
-      transform: translateY(-1px);
+    .redact-bar.cost-10 { border-bottom-color: var(--warn); }
+    .redact-bar.cost-15 { border-bottom-color: var(--hard); }
+    .revealed-word {
+      background: #fff7cc; border-bottom: 2px solid var(--ink);
+      padding: 0 5px; border-radius: 3px; font-weight: 700;
     }
-
-    .redact-bar[data-tier="filler"]:hover:not(:disabled),
-    .redact-bar[data-tier="filler"]:focus-visible:not(:disabled) {
-      border-color: #10b981;
-      box-shadow: 0 2px 0 #10b981;
+    .actions-row {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; margin-bottom: 14px;
     }
-
-    .redact-bar[data-tier="standard"]:hover:not(:disabled),
-    .redact-bar[data-tier="standard"]:focus-visible:not(:disabled) {
-      border-color: #f59e0b;
-      box-shadow: 0 2px 0 #f59e0b;
+    .hint-btn {
+      background: #fff; color: var(--crimson); border: 2px solid var(--crimson);
+      box-shadow: 3px 3px 0 var(--crimson); font-weight: 800;
     }
-
-    .redact-bar[data-tier="key"]:hover:not(:disabled),
-    .redact-bar[data-tier="key"]:focus-visible:not(:disabled) {
-      border-color: #ef4444;
-      box-shadow: 0 2px 0 #ef4444;
+    .hint-box {
+      background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d;
+      padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; font-size: 14px;
     }
-
-    .redact-bar::after {
-      content: attr(data-cost);
-      opacity: 0;
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      transition: opacity 0.12s ease;
-      pointer-events: none;
+    .guess-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .guess-row input {
+      flex: 1; padding: 11px 12px; border: 2px solid var(--ink);
+      border-radius: 6px; font-size: 15px; background: #fff; color: var(--ink);
     }
-
-    .redact-bar:hover:not(:disabled)::after,
-    .redact-bar:focus-visible:not(:disabled)::after {
-      opacity: 1;
+    .submit-btn {
+      background: var(--accent); color: var(--ink); border: 2px solid var(--ink);
+      font-weight: 800; padding: 0 18px;
     }
-
-    .redact-bar[data-tier="filler"]::after { color: #6ee7b7; }
-    .redact-bar[data-tier="standard"]::after { color: #fcd34d; }
-    .redact-bar[data-tier="key"]::after { color: #fca5a5; }
-
-    /* Revealed by player */
-    .redact-revealed {
-      display: inline-block;
-      background-color: #fde68a;
-      color: #14161a;
-      border: 1.5px solid #d97706;
-      border-radius: 3px;
-      padding: 0.04em 0.3em;
-      margin: 0.1em 0.12em;
-      font-weight: 700;
-      line-height: 1.4;
-      animation: unredact 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .footer-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted);
     }
-
-    /* Auto-revealed on win/loss */
-    .redact-auto-revealed {
-      display: inline-block;
-      background-color: #e4dfd5;
-      color: #3f3f46;
-      border: 1.5px dashed #71717a;
-      border-radius: 3px;
-      padding: 0.04em 0.3em;
-      margin: 0.1em 0.12em;
-      font-weight: 600;
-      line-height: 1.4;
-      animation: unredact 0.3s ease both;
+    .link-btn {
+      background: none; border: none; color: var(--ink); text-decoration: underline;
+      padding: 0; font-family: ui-monospace, monospace; font-size: 12px;
     }
-
-    @keyframes unredact {
-      0% { transform: scaleY(0.2); opacity: 0.35; }
-      65% { transform: scaleY(1.06); opacity: 1; }
-      100% { transform: scaleY(1); opacity: 1; }
+    .status-banner {
+      margin-top: 14px; padding: 12px; border-radius: 6px;
+      font-weight: 700; display: none;
     }
-
-    /* Crimson ink stamp animation */
-    @keyframes stampSlam {
-      0% { transform: scale(1.9) rotate(-6deg); opacity: 0; }
-      55% { transform: scale(0.95) rotate(-1.5deg); opacity: 1; }
-      100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
-    }
-
-    .stamp-ink {
-      border: 2.5px solid #b91c1c;
-      color: #991b1b;
-      background-color: rgba(185, 28, 28, 0.06);
-      box-shadow: inset 0 0 0 1px rgba(185, 28, 28, 0.25);
-      animation: stampSlam 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both;
-    }
-
-    /* Wrong guess screen shake */
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      18% { transform: translateX(-8px); }
-      36% { transform: translateX(7px); }
-      54% { transform: translateX(-5px); }
-      72% { transform: translateX(4px); }
-      90% { transform: translateX(-2px); }
-    }
-
-    .animate-shake {
-      animation: shake 0.36s cubic-bezier(.36, .07, .19, .97) both;
-    }
-
-    /* Neo-brutalist buttons */
-    .brutal-btn {
-      border: 2px solid #14161a;
-      box-shadow: 3px 3px 0px #14161a;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
-    }
-    .brutal-btn:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px #14161a;
-    }
-    .brutal-btn:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #14161a;
-    }
-    .brutal-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .stamp-btn {
-      border: 2px solid #b91c1c;
-      color: #b91c1c;
-      box-shadow: 3px 3px 0px #7f1d1d;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
-    }
-    .stamp-btn:hover:not(:disabled) {
-      background-color: #fef2f2;
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px #7f1d1d;
-    }
-    .stamp-btn:active:not(:disabled) {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px #7f1d1d;
-    }
-    .stamp-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    .status-banner.win { display: block; background: #dcfce7; color: #14532d; }
+    .status-banner.lose { display: block; background: #fee2e2; color: #7f1d1d; }
+    .status-banner.err { display: block; background: #fef3c7; color: #78350f; }
+    .hidden { display: none; }
   </style>
 </head>
-<body class="flex flex-col items-center px-3 py-5 sm:px-6 sm:py-8">
-
-  <!-- Toast / Inline Message Banner (No alert() used) -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-md border-2 border-zinc-900 bg-amber-400 text-zinc-950 font-mono text-xs sm:text-sm font-bold shadow-[4px_4px_0px_#000]">
-    Copied to clipboard!
-  </div>
-
-  <!-- Top Navigation Header -->
-  <header class="w-full max-w-2xl flex flex-wrap items-center justify-between gap-3 mb-5">
-    <div class="flex items-center gap-2.5">
-      <div class="bg-amber-400 text-zinc-950 font-mono font-extrabold text-sm sm:text-base px-2.5 py-1 rounded border-2 border-zinc-950 shadow-[3px_3px_0px_#000] tracking-tight">
-        REDACT
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">REDACT</div>
+        <div>
+          <div style="font-weight:700;">CLASSIFIED RIDDLE</div>
+          <div class="sub" id="source-label">Source: ./riddles.json</div>
+        </div>
       </div>
-      <div class="flex flex-col">
-        <span class="font-mono text-[11px] uppercase tracking-widest text-zinc-400">Classified Riddle</span>
-        <span id="data-source-badge" class="font-mono text-[10px] text-zinc-500">Initializing dossier...</span>
+      <div class="controls">
+        <button id="mode-btn" type="button">Daily</button>
+        <button id="stats-btn" type="button">Stats <span id="streak-badge">0🔥</span></button>
       </div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <!-- Sound Toggle -->
-      <button id="sound-toggle" type="button" class="px-2.5 py-2 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-mono text-xs font-semibold flex items-center gap-1.5 transition" title="Toggle Web Audio effects">
-        <span id="sound-icon">🔊</span>
-        <span class="hidden sm:inline">SFX</span>
-      </button>
-
-      <!-- Practice Mode Toggle -->
-      <button id="practice-toggle" type="button" class="px-3 py-2 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
-        <span>📁</span>
-        <span id="practice-label">Practice</span>
-      </button>
-
-      <!-- Stats Button -->
-      <button id="stats-toggle" type="button" class="px-3 py-2 rounded border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
-        <span>📊</span>
-        <span class="hidden sm:inline">Stats</span>
-        <span id="header-streak" class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold">0🔥</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Practice Navigation Bar (visible only in Practice Mode) -->
-  <div id="practice-bar" class="hidden w-full max-w-2xl mb-4 flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-zinc-700 bg-zinc-900/90 font-mono text-xs">
-    <button id="prev-case-btn" type="button" class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold transition">← Prev Case</button>
-    <div id="practice-counter" class="text-amber-300 font-bold tracking-wide">CASE 01 / 30</div>
-    <div class="flex items-center gap-1.5">
-      <button id="random-case-btn" type="button" class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">Shuffle</button>
-      <button id="next-case-btn" type="button" class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold transition">Next →</button>
-    </div>
-  </div>
-
-  <!-- Main Classified Dossier Card -->
-  <main id="dossier-card" class="dossier-card w-full max-w-2xl rounded-lg overflow-hidden">
-    <!-- Dossier Top Strip -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6 bg-dossierDark border-b-2 border-zinc-900 font-mono text-xs">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span id="case-id" class="font-extrabold tracking-wider text-zinc-900">CASE #001</span>
-        <span class="text-zinc-500">•</span>
-        <span id="case-date" class="text-zinc-700 font-semibold">2026-12-24</span>
-        <span id="top-secret-badge" class="hidden px-2 py-0.5 rounded bg-red-700 text-white font-extrabold tracking-wider text-[10px] border border-red-950 shadow-sm">
-          TOP SECRET — 2× DIFFICULTY
-        </span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="difficulty-tag" class="px-2 py-0.5 rounded border border-zinc-800 bg-white/70 text-zinc-900 font-bold uppercase text-[10px]">
-          MEDIUM
-        </span>
-        <div class="flex items-center gap-1 bg-zinc-900 text-amber-400 px-2.5 py-1 rounded font-extrabold tracking-tight text-sm">
-          <span id="score-display">100</span>
-          <span class="text-[10px] text-zinc-400 font-semibold">PTS</span>
-        </div>
+    <div class="nav-bar">
+      <button id="prev-btn" type="button">← Prev Case</button>
+      <div id="case-counter">CASE 01 / 01</div>
+      <div style="display:flex;gap:6px;">
+        <button id="shuffle-btn" type="button">Shuffle</button>
+        <button id="next-btn" type="button">Next →</button>
       </div>
     </div>
 
-    <!-- Dossier Body -->
-    <div class="p-4 sm:p-7 paper-lines">
-      <!-- Cost Legend -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-zinc-900/15 font-mono text-[11px] text-zinc-600">
-        <div class="flex items-center gap-3 flex-wrap">
-          <span class="font-bold text-zinc-800 uppercase tracking-wider">Declassify Cost:</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span> Filler -5</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-amber-500 inline-block"></span> Clue -10</span>
-          <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-red-500 inline-block"></span> Key -15</span>
-        </div>
-        <span id="status-chip" class="font-bold uppercase tracking-wider text-zinc-800">ACTIVE</span>
-      </div>
-
-      <!-- Redacted Riddle Display -->
-      <div id="riddle-container" class="font-mono text-base sm:text-lg md:text-[1.22rem] leading-loose text-zinc-950 font-medium min-h-[120px] mb-5 select-none">
-        <!-- Tokens injected by JS -->
-      </div>
-
-      <!-- Emergency Hint Stamp Area -->
-      <div id="hint-area" class="mb-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button id="hint-stamp-btn" type="button" class="stamp-btn bg-white px-3.5 py-2 rounded font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2">
-            <span>DECLASSIFY HINT</span>
-            <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[11px]">-20 PTS</span>
-          </button>
-          <span id="wrong-guess-counter" class="font-mono text-xs text-zinc-600 font-semibold">
-            Wrong guesses: 0 (-15 pts each)
-          </span>
-        </div>
-
-        <!-- Stamped Hint Ink Box (hidden until stamped) -->
-        <div id="hint-stamped-box" class="hidden mt-3 p-3 rounded stamp-ink font-mono text-xs sm:text-sm font-bold leading-snug">
-          <div class="text-[10px] uppercase tracking-widest opacity-80 mb-0.5">★ DECLASSIFIED HINT ★</div>
-          <div id="hint-text"></div>
+    <div class="dossier" id="dossier">
+      <div class="meta-row">
+        <div id="case-meta">CASE #01 • 2026-12-24</div>
+        <div class="badges">
+          <span class="tier" id="tier-badge">CLASSIFIED</span>
+          <span class="score-pill" id="score-pill">100 PTS • MASTERMIND</span>
         </div>
       </div>
 
-      <!-- Feedback / Error Banner -->
-      <div id="feedback-box" class="hidden mb-4 px-3 py-2 rounded border-2 font-mono text-xs sm:text-sm font-bold"></div>
+      <div class="how-to-play">
+        <strong>How to play:</strong> You start with <strong>100 pts</strong>. Tap any black bar to reveal that word for its point cost, or guess early to keep a higher rank (<strong>90+ Mastermind</strong>, <strong>70+ Agent</strong>, <strong>45+ Operative</strong>).
+      </div>
 
-      <!-- Guess Form -->
-      <form id="guess-form" class="flex flex-col sm:flex-row gap-2.5" autocomplete="off">
-        <input
-          id="guess-input"
-          type="text"
-          placeholder="Enter your answer..."
-          aria-label="Enter your answer"
-          class="flex-1 px-3.5 py-3 rounded bg-white border-2 border-zinc-900 text-zinc-950 placeholder-zinc-400 font-mono text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
-        />
-        <button
-          id="submit-guess-btn"
-          type="submit"
-          class="brutal-btn bg-amber-400 hover:bg-amber-300 text-zinc-950 font-mono text-sm font-extrabold uppercase tracking-wider px-5 py-3 rounded"
-        >
-          Submit
-        </button>
+      <div class="legend">
+        <div>COST: <span style="color:#15803d;font-weight:700;">-5 Filler</span> · <span style="color:#b45309;font-weight:700;">-10 Clue</span> · <span style="color:#b91c1c;font-weight:700;">-15 Key</span></div>
+        <div id="state-label">ACTIVE</div>
+      </div>
+
+      <div class="riddle-text" id="riddle-text"></div>
+
+      <div class="actions-row">
+        <button class="hint-btn" id="hint-btn" type="button">DECLASSIFY HINT (-35 PTS)</button>
+        <div class="sub" style="color:var(--muted);" id="wrong-label">Wrong guesses: 0 (-15 pts each)</div>
+      </div>
+
+      <div class="hint-box hidden" id="hint-box"></div>
+
+      <form class="guess-row" id="guess-form">
+        <input id="guess-input" type="text" placeholder="Enter your answer..." autocomplete="off" />
+        <button class="submit-btn" type="submit">SUBMIT</button>
       </form>
 
-      <!-- Secondary Actions -->
-      <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-zinc-900/15 font-mono text-xs">
-        <button id="give-up-btn" type="button" class="text-zinc-600 hover:text-red-700 font-bold underline underline-offset-2 transition">
-          Surrender Dossier
-        </button>
-        <div id="redacted-stats" class="text-zinc-700 font-semibold">
-          Kept redacted: <span id="kept-count">0</span> / <span id="total-redacted-count">0</span>
-        </div>
+      <div class="footer-row">
+        <button class="link-btn" id="surrender-btn" type="button">Surrender Dossier</button>
+        <div id="redacted-count">Kept redacted: 0 / 0</div>
       </div>
 
-      <!-- Resolution / Share Panel (shown when won or surrendered) -->
-      <div id="resolution-panel" class="hidden mt-5 p-4 rounded-md bg-zinc-900 text-zinc-100 border-2 border-zinc-950 font-mono">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <div id="resolution-title" class="text-sm sm:text-base font-extrabold text-amber-400 tracking-wide">
-              CLEARANCE GRANTED
-            </div>
-            <div class="text-xs text-zinc-400 mt-0.5">
-              Answer: <span id="resolution-answer" class="text-white font-bold uppercase"></span>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="text-2xl font-black text-white leading-none"><span id="resolution-score">100</span></div>
-            <div class="text-[10px] text-zinc-400 uppercase tracking-widest">Final Score</div>
-          </div>
-        </div>
-
-        <!-- Emoji Share Preview -->
-        <pre id="share-preview" class="p-3 rounded bg-zinc-950 border border-zinc-800 text-xs sm:text-sm leading-relaxed text-amber-300 overflow-x-auto mb-3 whitespace-pre-wrap"></pre>
-
-        <div class="flex flex-wrap gap-2">
-          <button id="copy-share-btn" type="button" class="flex-1 min-w-[180px] py-2.5 px-4 rounded bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition">
-            Copy Clearance Card
-          </button>
-          <button id="play-practice-after-btn" type="button" class="py-2.5 px-4 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-bold text-xs sm:text-sm uppercase tracking-wider transition">
-            Next Dossier
-          </button>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <!-- Stats Modal -->
-  <div id="stats-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-lg border-2 border-zinc-700 bg-zinc-900 text-zinc-100 shadow-2xl p-5 font-mono">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-base font-extrabold uppercase tracking-wider text-amber-400">Agent Dossier Stats</h2>
-        <button id="close-stats-btn" type="button" class="text-zinc-400 hover:text-white text-lg font-bold px-2">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-3 mb-4">
-        <div class="p-3 rounded bg-zinc-950 border border-zinc-800 text-center">
-          <div id="stat-played" class="text-2xl font-black text-white">0</div>
-          <div class="text-[10px] text-zinc-400 uppercase tracking-wider mt-1">Played</div>
-        </div>
-        <div class="p-3 rounded bg-zinc-950 border border-zinc-800 text-center">
-          <div id="stat-won" class="text-2xl font-black text-emerald-400">0%</div>
-          <div class="text-[10px] text-zinc-400 uppercase tracking-wider mt-1">Win Rate</div>
-        </div>
-        <div class="p-3 rounded bg-zinc-950 border border-zinc-800 text-center">
-          <div id="stat-streak" class="text-2xl font-black text-amber-400">0</div>
-          <div class="text-[10px] text-zinc-400 uppercase tracking-wider mt-1">Current Streak</div>
-        </div>
-        <div class="p-3 rounded bg-zinc-950 border border-zinc-800 text-center">
-          <div id="stat-best-score" class="text-2xl font-black text-white">0</div>
-          <div class="text-[10px] text-zinc-400 uppercase tracking-wider mt-1">Best Score</div>
-        </div>
-      </div>
-      <button id="reset-stats-btn" type="button" class="w-full py-2 rounded border border-zinc-700 hover:border-red-500 hover:text-red-400 text-zinc-400 text-xs font-bold uppercase tracking-wider transition">
-        Reset Local Stats
-      </button>
+      <div class="status-banner" id="status-banner"></div>
     </div>
   </div>
 
-  <footer class="w-full max-w-2xl mt-5 text-center font-mono text-[11px] text-zinc-500">
-    Click any black bar to declassify a word. Hover to inspect point cost.
-  </footer>
-
   <script>
-    // ============================================================
-    // 1. EMBEDDED 30-DAY FALLBACK DATASET (used if ./riddles.json
-    //    is absent or fails to fetch when running standalone)
-    // ============================================================
-    const EMBEDDED_RIDDLES = [
+    const FALLBACK = [
       {
         id: 1,
         date: "2026-12-24",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "The more it dries, the more it gets wet. What is it?",
+        difficulty: "CLASSIFIED",
+        riddle: "The more it dries, the more it gets wet.",
         answer: "towel",
-        acceptedAliases: ["a towel", "bath towel", "hand towel"],
-        hint: "It hangs in your bathroom and waits for you after a shower."
-      },
-      {
-        id: 2,
-        date: "2026-12-25",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I have keys, but no locks. I have space, but no room. You can enter, but you cannot go outside. What am I?",
-        answer: "keyboard",
-        acceptedAliases: ["a keyboard", "computer keyboard"],
-        hint: "You are almost certainly touching or looking at one right now."
-      },
-      {
-        id: 3,
-        date: "2026-12-26",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "The person who makes it sells it. The person who buys it never uses it. The person who uses it never knows they are using it. What is it?",
-        answer: "coffin",
-        acceptedAliases: ["a coffin", "casket", "a casket"],
-        hint: "It is a final resting box made of wood or metal."
-      },
-      {
-        id: 4,
-        date: "2026-12-27",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "Forward I am heavy, but backward I am not. What am I?",
-        answer: "ton",
-        acceptedAliases: ["a ton", "one ton"],
-        hint: "Read the word 'not' in reverse."
-      },
-      {
-        id: 5,
-        date: "2026-12-28",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "The more of me there is, the less you see. What am I?",
-        answer: "darkness",
-        acceptedAliases: ["dark", "the dark"],
-        hint: "Flip a light switch off and I fill the room."
-      },
-      {
-        id: 6,
-        date: "2026-12-29",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "I am tall when I am young, and I am short when I am old. What am I?",
-        answer: "candle",
-        acceptedAliases: ["a candle", "wax candle"],
-        hint: "I melt away while giving off a warm flame."
-      },
-      {
-        id: 7,
-        date: "2026-12-30",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?",
-        answer: "echo",
-        acceptedAliases: ["an echo"],
-        hint: "Shout inside an empty canyon to meet me."
-      },
-      {
-        id: 8,
-        date: "2026-12-31",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "What has to be broken before you can use it?",
-        answer: "egg",
-        acceptedAliases: ["an egg", "eggs"],
-        hint: "A common breakfast staple with a fragile shell."
-      },
-      {
-        id: 9,
-        date: "2027-01-01",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "What can travel all around the world while staying in a single corner?",
-        answer: "stamp",
-        acceptedAliases: ["a stamp", "postage stamp"],
-        hint: "You stick it on the top right of an envelope."
-      },
-      {
-        id: 10,
-        date: "2027-01-02",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?",
-        answer: "map",
-        acceptedAliases: ["a map", "atlas", "world map"],
-        hint: "Fold it up or open it on your phone to avoid getting lost."
-      },
-      {
-        id: 11,
-        date: "2027-01-03",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "What gets bigger the more you take away from it?",
-        answer: "hole",
-        acceptedAliases: ["a hole", "pit", "a pit"],
-        hint: "Grab a shovel and dig in the yard."
-      },
-      {
-        id: 12,
-        date: "2027-01-04",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "I follow you all the time and copy your every move, yet you cannot touch me or catch me. What am I?",
-        answer: "shadow",
-        acceptedAliases: ["a shadow", "your shadow", "my shadow"],
-        hint: "I disappear completely when there is no light."
-      },
-      {
-        id: 13,
-        date: "2027-01-05",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I have a head and a tail that will never meet. Having too many of me is always a treat. What am I?",
-        answer: "coin",
-        acceptedAliases: ["a coin", "money", "penny"],
-        hint: "Flip me to settle a tie."
-      },
-      {
-        id: 14,
-        date: "2027-01-06",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "What goes up, but never comes down?",
-        answer: "age",
-        acceptedAliases: ["your age", "my age"],
-        hint: "It ticks upward by one every birthday."
-      },
-      {
-        id: 15,
-        date: "2027-01-07",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I am not alive, but I grow. I have no lungs, yet I need air. I have no mouth, yet water kills me. What am I?",
-        answer: "fire",
-        acceptedAliases: ["flame", "a fire", "a flame"],
-        hint: "Keep it fed with logs inside a hearth."
-      },
-      {
-        id: 16,
-        date: "2027-01-08",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "What has hands and a face, yet cannot hold anything or smile?",
-        answer: "clock",
-        acceptedAliases: ["a clock", "watch", "a watch"],
-        hint: "Look up at the wall to check the hour."
-      },
-      {
-        id: 17,
-        date: "2027-01-09",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "I am full of holes, yet I still hold water remarkably well. What am I?",
-        answer: "sponge",
-        acceptedAliases: ["a sponge", "kitchen sponge"],
-        hint: "You scrub dirty dishes with me at the sink."
-      },
-      {
-        id: 18,
-        date: "2027-01-10",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "What word becomes shorter when you add two letters to it?",
-        answer: "short",
-        acceptedAliases: ["the word short"],
-        hint: "Add the letters E and R to the end of this adjective."
-      },
-      {
-        id: 19,
-        date: "2027-01-11",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I run all around the backyard, yet I never move an inch. What am I?",
-        answer: "fence",
-        acceptedAliases: ["a fence", "wooden fence"],
-        hint: "Neighbors build me along the property line."
-      },
-      {
-        id: 20,
-        date: "2027-01-12",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I have a spine, yet I have no bones. I hold countless stories inside me. What am I?",
-        answer: "book",
-        acceptedAliases: ["a book", "novel", "a novel"],
-        hint: "You pull me off a library shelf."
-      },
-      {
-        id: 21,
-        date: "2027-01-13",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "What has legs, but cannot walk?",
-        answer: "table",
-        acceptedAliases: ["a table", "chair", "a chair"],
-        hint: "You gather around it for dinner."
-      },
-      {
-        id: 22,
-        date: "2027-01-14",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "I am always in front of you, yet you can never see me. What am I?",
-        answer: "future",
-        acceptedAliases: ["the future", "tomorrow"],
-        hint: "It has not happened yet."
-      },
-      {
-        id: 23,
-        date: "2027-01-15",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "What can you break even if you never pick it up or touch it?",
-        answer: "promise",
-        acceptedAliases: ["a promise", "vow", "your word"],
-        hint: "Keep it if you want people to trust you."
-      },
-      {
-        id: 24,
-        date: "2027-01-16",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "I have one eye, yet I cannot see a single thing. What am I?",
-        answer: "needle",
-        acceptedAliases: ["a needle", "sewing needle"],
-        hint: "Pull a piece of thread through me."
-      },
-      {
-        id: 25,
-        date: "2027-01-17",
-        difficulty: "hard",
-        topSecret: true,
-        riddle: "What goes through towns and over hills, yet never moves?",
-        answer: "road",
-        acceptedAliases: ["a road", "street", "highway"],
-        hint: "Cars drive on top of me every day."
-      },
-      {
-        id: 26,
-        date: "2027-01-18",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "What has a neck, yet no head, and wears a cap?",
-        answer: "bottle",
-        acceptedAliases: ["a bottle", "water bottle"],
-        hint: "Twist the top off to take a sip."
-      },
-      {
-        id: 27,
-        date: "2027-01-19",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "The more you take, the more you leave behind. What are they?",
-        answer: "footsteps",
-        acceptedAliases: ["steps", "footprints", "footstep"],
-        hint: "Look back in wet sand or fresh snow."
-      },
-      {
-        id: 28,
-        date: "2027-01-20",
-        difficulty: "easy",
-        topSecret: false,
-        riddle: "What belongs to you, yet other people use it far more than you do?",
-        answer: "name",
-        acceptedAliases: ["your name", "my name", "a name"],
-        hint: "Friends call it out to get your attention."
-      },
-      {
-        id: 29,
-        date: "2027-01-21",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "What has many teeth, yet cannot bite a single thing?",
-        answer: "comb",
-        acceptedAliases: ["a comb", "hair comb", "zipper"],
-        hint: "Run it through tangled hair after waking up."
-      },
-      {
-        id: 30,
-        date: "2027-01-22",
-        difficulty: "medium",
-        topSecret: false,
-        riddle: "What can fill a whole room, yet takes up zero space?",
-        answer: "light",
-        acceptedAliases: ["sunlight", "a light"],
-        hint: "Turn on a lamp and watch me arrive instantly."
+        acceptedAliases: ["towel", "bath towel"],
+        hint: "You hang it up after a shower.",
+        redactWeights: [-5, -10, -5, -15, -5, -10, -5, -10]
       }
     ];
 
-    // ============================================================
-    // 2. WEB AUDIO SYNTHESIZER (Typewriter, Stamp Thud, Alerts)
-    // ============================================================
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
-
-    function playTypewriterClack() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(520 + Math.random() * 180, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.045);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.055);
-    }
-
-    function playStampThud() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      // Heavy low thud
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(135, now);
-      osc.frequency.exponentialRampToValueAtTime(34, now + 0.19);
-      gain.gain.setValueAtTime(0.35, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.23);
-
-      // Paper slap noise burst
-      const bufferSize = ctx.sampleRate * 0.08;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.18, now);
-      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      noise.connect(nGain);
-      nGain.connect(ctx.destination);
-      noise.start(now);
-    }
-
-    function playWrongBuzz() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.linearRampToValueAtTime(110, now + 0.18);
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.21);
-    }
-
-    function playVictoryChime() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, idx) => {
-        const now = ctx.currentTime + idx * 0.085;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.36);
-      });
-    }
-
-    // ============================================================
-    // 3. WORD WEIGHT & REDACTION ENGINE
-    // ============================================================
-    const FILLER_WORDS = new Set([
-      'a','an','the','and','or','but','if','then','than','so','as','at','by','for','from',
-      'in','into','of','on','to','with','without','is','are','was','were','be','been','am',
-      'do','does','did','can','could','will','would','shall','should','has','have','had',
-      'it','its','i','me','my','you','your','they','them','their','we','us','our','this',
-      'that','these','those','what','who','which','when','where','yet','not','no','never',
-      'always','every','all','some','more','less','still','even'
-    ]);
-
-    function classifyWord(rawWord) {
-      const clean = rawWord.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (!clean) return { tier: 'filler', cost: 5 };
-      if (FILLER_WORDS.has(clean) || clean.length <= 2) {
-        return { tier: 'filler', cost: 5 };
-      }
-      if (clean.length >= 6) {
-        return { tier: 'key', cost: 15 };
-      }
-      return { tier: 'standard', cost: 10 };
-    }
-
-    // Deterministic visible-word starter selection so the riddle skeleton is fair
-    function buildTokens(riddleText, riddleId) {
-      const parts = riddleText.split(/(\s+)/);
-      let wordIndex = 0;
-      const tokens = [];
-
-      // Always keep the last question ("What is it?" / "What am I?") partially readable for fairness
-      const allWords = parts.filter(p => p.trim().length > 0);
-      const totalWords = allWords.length;
-
-      for (const part of parts) {
-        if (/^\s+$/.test(part)) {
-          tokens.push({ type: 'space', text: part });
-          continue;
-        }
-        const match = part.match(/^([^a-zA-Z0-9']*)([a-zA-Z0-9']+)([^a-zA-Z0-9']*)$/);
-        if (!match) {
-          tokens.push({ type: 'plain', text: part });
-          continue;
-        }
-        const [, pre, word, post] = match;
-        const { tier, cost } = classifyWord(word);
-
-        // Reveal the very first word, the final prompt words (last 3 words), and ~20% filler words
-        const isFirst = wordIndex === 0;
-        const isPromptTail = wordIndex >= totalWords - 3;
-        const isLuckyFiller = tier === 'filler' && ((wordIndex + riddleId) % 3 === 0);
-
-        const startVisible = isFirst || isPromptTail || isLuckyFiller;
-        tokens.push({
-          type: 'word',
-          id: wordIndex,
-          pre,
-          word,
-          post,
-          tier,
-          cost,
-          redacted: !startVisible,
-          revealedByUser: false
-        });
-        wordIndex++;
-      }
-      return tokens;
-    }
-
-    // ============================================================
-    // 4. STATE & LOCALSTORAGE PERSISTENCE
-    // ============================================================
-    const STORAGE_KEY_STATS = 'redact_v2_stats';
-    const STORAGE_KEY_DAILY = 'redact_v2_daily_state';
-
-    let dataset = [...EMBEDDED_RIDDLES];
-    let usingExternalJson = false;
-    let practiceMode = false;
+    const HINT_COST = 35;
+    const WRONG_COST = 15;
+    let riddles = [];
     let currentIndex = 0;
-
-    let currentRiddle = null;
-    let tokens = [];
-    let score = 100;
-    let wrongGuesses = 0;
+    let practiceMode = false;
+    let revealed = new Set();
     let hintUsed = false;
-    let status = 'playing'; // 'playing' | 'won' | 'lost'
+    let wrongGuesses = 0;
+    let solved = false;
+    let surrendered = false;
 
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    const norm = s => (s || "").toLowerCase().replace(/^(a|an|the)\s+/i, "").replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+
+    function rankFor(pts) {
+      if (pts >= 90) return "MASTERMIND";
+      if (pts >= 70) return "AGENT";
+      if (pts >= 45) return "OPERATIVE";
+      return "ROOKIE";
     }
 
-    function isWeekendDate(isoDate) {
-      if (!isoDate) return false;
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const day = new Date(y, m - 1, d).getDay();
-      return day === 0 || day === 6;
+    function tokensOf(riddle) {
+      return riddle.split(/\s+/).filter(Boolean);
     }
 
-    function loadStats() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_STATS);
-        if (raw) return JSON.parse(raw);
-      } catch {}
-      return { played: 0, won: 0, streak: 0, maxStreak: 0, bestScore: 0, lastCompletedDate: null };
+    function costFor(riddle, idx) {
+      const w = Array.isArray(riddle.redactWeights) ? riddle.redactWeights[idx] : null;
+      if (w === -5 || w === -10 || w === -15) return Math.abs(w);
+      const clean = norm(tokensOf(riddle)[idx] || "");
+      if (clean.length <= 3) return 5;
+      if (clean.length >= 7) return 15;
+      return 10;
     }
 
-    function saveStats(stats) {
-      try {
-        localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(stats));
-      } catch {}
+    function currentScore(riddle) {
+      let pts = 100;
+      revealed.forEach(i => { pts -= costFor(riddle, i); });
+      if (hintUsed) pts -= HINT_COST;
+      pts -= wrongGuesses * WRONG_COST;
+      return Math.max(0, pts);
     }
 
-    function saveDailyState(dateStr) {
-      if (practiceMode) return;
-      try {
-        const state = {
-          date: dateStr,
-          score,
-          wrongGuesses,
-          hintUsed,
-          status,
-          revealedIds: tokens.filter(t => t.type === 'word' && t.revealedByUser).map(t => t.id)
-        };
-        localStorage.setItem(STORAGE_KEY_DAILY, JSON.stringify(state));
-      } catch {}
-    }
+    function render() {
+      const r = riddles[currentIndex];
+      if (!r) return;
 
-    function loadDailyState(dateStr) {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_DAILY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed.date === dateStr ? parsed : null;
-      } catch {
-        return null;
-      }
-    }
+      const caseNum = r.id ?? String(currentIndex + 1).padStart(2, "0");
+      const pts = currentScore(r);
+      const isTopSecret = r.difficulty === "TOP SECRET";
 
-    // ============================================================
-    // 5. DOM REFERENCES
-    // ============================================================
-    const dossierCard = document.getElementById('dossier-card');
-    const dataSourceBadge = document.getElementById('data-source-badge');
-    const caseIdEl = document.getElementById('case-id');
-    const caseDateEl = document.getElementById('case-date');
-    const topSecretBadge = document.getElementById('top-secret-badge');
-    const difficultyTag = document.getElementById('difficulty-tag');
-    const scoreDisplay = document.getElementById('score-display');
-    const statusChip = document.getElementById('status-chip');
-    const riddleContainer = document.getElementById('riddle-container');
-    const hintStampBtn = document.getElementById('hint-stamp-btn');
-    const hintStampedBox = document.getElementById('hint-stamped-box');
-    const hintText = document.getElementById('hint-text');
-    const wrongGuessCounter = document.getElementById('wrong-guess-counter');
-    const feedbackBox = document.getElementById('feedback-box');
-    const guessForm = document.getElementById('guess-form');
-    const guessInput = document.getElementById('guess-input');
-    const submitGuessBtn = document.getElementById('submit-guess-btn');
-    const giveUpBtn = document.getElementById('give-up-btn');
-    const keptCountEl = document.getElementById('kept-count');
-    const totalRedactedCountEl = document.getElementById('total-redacted-count');
-    const resolutionPanel = document.getElementById('resolution-panel');
-    const resolutionTitle = document.getElementById('resolution-title');
-    const resolutionAnswer = document.getElementById('resolution-answer');
-    const resolutionScore = document.getElementById('resolution-score');
-    const sharePreview = document.getElementById('share-preview');
-    const copyShareBtn = document.getElementById('copy-share-btn');
-    const playPracticeAfterBtn = document.getElementById('play-practice-after-btn');
-    const practiceToggle = document.getElementById('practice-toggle');
-    const practiceLabel = document.getElementById('practice-label');
-    const practiceBar = document.getElementById('practice-bar');
-    const practiceCounter = document.getElementById('practice-counter');
-    const prevCaseBtn = document.getElementById('prev-case-btn');
-    const nextCaseBtn = document.getElementById('next-case-btn');
-    const randomCaseBtn = document.getElementById('random-case-btn');
-    const soundToggle = document.getElementById('sound-toggle');
-    const soundIcon = document.getElementById('sound-icon');
-    const statsToggle = document.getElementById('stats-toggle');
-    const statsModal = document.getElementById('stats-modal');
-    const closeStatsBtn = document.getElementById('close-stats-btn');
-    const resetStatsBtn = document.getElementById('reset-stats-btn');
-    const headerStreak = document.getElementById('header-streak');
-    const toast = document.getElementById('toast');
+      document.getElementById("dossier").classList.toggle("top-secret", isTopSecret);
+      document.getElementById("tier-badge").classList.toggle("top-secret", isTopSecret);
+      document.getElementById("tier-badge").textContent = r.difficulty || "CLASSIFIED";
+      document.getElementById("case-meta").textContent = `CASE #${caseNum} • ${r.date || "DAILY"}`;
+      document.getElementById("case-counter").textContent = `CASE ${String(currentIndex + 1).padStart(2, "0")} / ${String(riddles.length).padStart(2, "0")}`;
+      document.getElementById("score-pill").textContent = `${pts} PTS • ${rankFor(pts)}`;
+      document.getElementById("wrong-label").textContent = `Wrong guesses: ${wrongGuesses} (-${WRONG_COST} pts each)`;
+      document.getElementById("state-label").textContent = solved ? "SOLVED" : surrendered ? "CLOSED" : "ACTIVE";
 
-    let toastTimer = null;
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-    }
+      const hintBtn = document.getElementById("hint-btn");
+      hintBtn.disabled = hintUsed || solved || surrendered;
+      hintBtn.textContent = hintUsed ? "HINT DECLASSIFIED (-35 PTS)" : `DECLASSIFY HINT (-${HINT_COST} PTS)`;
 
-    // ============================================================
-    // 6. CORE GAME LOGIC & RENDERING
-    // ============================================================
-    function normalizeAnswer(str) {
-      return (str || '')
-        .toLowerCase()
-        .trim()
-        .replace(/^(a|an|the)\s+/i, '')
-        .replace(/[^a-z0-9\s]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
+      const hintBox = document.getElementById("hint-box");
+      hintBox.classList.toggle("hidden", !hintUsed);
+      hintBox.textContent = `HINT: ${r.hint || "No hint recorded."}`;
 
-    function updateHeaderStats() {
-      const stats = loadStats();
-      headerStreak.textContent = `${stats.streak}🔥`;
-      document.getElementById('stat-played').textContent = stats.played;
-      const winPct = stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
-      document.getElementById('stat-won').textContent = `${winPct}%`;
-      document.getElementById('stat-streak').textContent = stats.streak;
-      document.getElementById('stat-best-score').textContent = stats.bestScore;
-    }
+      const words = tokensOf(r.riddle);
+      const container = document.getElementById("riddle-text");
+      container.innerHTML = "";
 
-    function showFeedback(message, isError = true) {
-      feedbackBox.textContent = message;
-      feedbackBox.className = isError
-        ? 'mb-4 px-3 py-2 rounded border-2 border-red-700 bg-red-50 text-red-800 font-mono text-xs sm:text-sm font-bold'
-        : 'mb-4 px-3 py-2 rounded border-2 border-emerald-700 bg-emerald-50 text-emerald-900 font-mono text-xs sm:text-sm font-bold';
-      feedbackBox.classList.remove('hidden');
-    }
-
-    function hideFeedback() {
-      feedbackBox.classList.add('hidden');
-    }
-
-    function buildShareCard() {
-      const stats = loadStats();
-      const redactable = tokens.filter(t => t.type === 'word' && t.redacted);
-      const grid = redactable.map(t => (t.revealedByUser ? '░' : '█')).join('');
-      const tierLine = (currentRiddle.topSecret || isWeekendDate(currentRiddle.date)) ? ' [TOP SECRET]' : '';
-      const modeLabel = practiceMode ? `PRACTICE #${String(currentRiddle.id).padStart(3, '0')}` : `#${String(currentRiddle.id).padStart(3, '0')}`;
-      const hintLine = hintUsed ? '★ HINT STAMPED' : 'NO HINT USED';
-      return [
-        `REDACT ${modeLabel}${tierLine}`,
-        `${status === 'won' ? 'CLEARANCE GRANTED' : 'CASE SURRENDERED'} — ${score}/100 PTS`,
-        `${grid}`,
-        `${hintLine} • STREAK: ${stats.streak}🔥`
-      ].join('\n');
-    }
-
-    function renderRiddle() {
-      riddleContainer.innerHTML = '';
-      tokens.forEach(token => {
-        if (token.type === 'space' || token.type === 'plain') {
-          riddleContainer.appendChild(document.createTextNode(token.text));
-          return;
-        }
-        if (token.pre) riddleContainer.appendChild(document.createTextNode(token.pre));
-
-        if (!token.redacted) {
-          const span = document.createElement('span');
-          span.textContent = token.word;
-          riddleContainer.appendChild(span);
-        } else if (token.revealedByUser) {
-          const span = document.createElement('span');
-          span.className = 'redact-revealed';
-          span.textContent = token.word;
-          riddleContainer.appendChild(span);
-        } else if (status !== 'playing') {
-          const span = document.createElement('span');
-          span.className = 'redact-auto-revealed';
-          span.textContent = token.word;
-          riddleContainer.appendChild(span);
+      words.forEach((word, idx) => {
+        const isOpen = revealed.has(idx) || solved || surrendered;
+        if (isOpen) {
+          const span = document.createElement("span");
+          span.className = "revealed-word";
+          span.textContent = word;
+          container.appendChild(span);
         } else {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'redact-bar font-mono';
-          btn.dataset.tier = token.tier;
-          btn.dataset.cost = `-${token.cost}`;
-          btn.setAttribute('aria-label', `Declassify word for minus ${token.cost} points`);
-          btn.textContent = '█'.repeat(Math.max(3, token.word.length));
-          btn.addEventListener('click', () => revealWord(token.id));
-          riddleContainer.appendChild(btn);
+          const cost = costFor(r, idx);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `redact-bar cost-${cost}`;
+          btn.textContent = `-${cost}`;
+          btn.title = `Reveal word for -${cost} pts`;
+          btn.addEventListener("click", () => {
+            if (solved || surrendered) return;
+            revealed.add(idx);
+            render();
+          });
+          container.appendChild(btn);
         }
-
-        if (token.post) riddleContainer.appendChild(document.createTextNode(token.post));
       });
 
-      const redactable = tokens.filter(t => t.type === 'word' && t.redacted);
-      const kept = redactable.filter(t => !t.revealedByUser).length;
-      keptCountEl.textContent = kept;
-      totalRedactedCountEl.textContent = redactable.length;
+      const kept = words.length - revealed.size;
+      document.getElementById("redacted-count").textContent = `Kept redacted: ${Math.max(0, kept)} / ${words.length}`;
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled = currentIndex >= riddles.length - 1;
     }
 
-    function updateUI() {
-      const isTopSecret = Boolean(currentRiddle.topSecret || isWeekendDate(currentRiddle.date));
-      dossierCard.classList.toggle('top-secret', isTopSecret);
-      topSecretBadge.classList.toggle('hidden', !isTopSecret);
-
-      caseIdEl.textContent = `CASE #${String(currentRiddle.id).padStart(3, '0')}`;
-      caseDateEl.textContent = currentRiddle.date || getTodayISO();
-      difficultyTag.textContent = (currentRiddle.difficulty || 'medium').toUpperCase();
-      scoreDisplay.textContent = score;
-      wrongGuessCounter.textContent = `Wrong guesses: ${wrongGuesses} (-15 pts each)`;
-
-      practiceBar.classList.toggle('hidden', !practiceMode);
-      practiceLabel.textContent = practiceMode ? 'Daily' : 'Practice';
-      if (practiceMode) {
-        practiceCounter.textContent = `CASE ${String(currentIndex + 1).padStart(2, '0')} / ${dataset.length}`;
-      }
-
-      if (hintUsed) {
-        hintStampBtn.disabled = true;
-        hintText.textContent = currentRiddle.hint || 'Look closely at the paradox in the wording.';
-        hintStampedBox.classList.remove('hidden');
-      } else {
-        hintStampBtn.disabled = status !== 'playing';
-        hintStampedBox.classList.add('hidden');
-      }
-
-      const active = status === 'playing';
-      guessInput.disabled = !active;
-      submitGuessBtn.disabled = !active;
-      giveUpBtn.classList.toggle('hidden', !active);
-      statusChip.textContent = active ? 'ACTIVE' : (status === 'won' ? 'SOLVED' : 'CLOSED');
-
-      if (!active) {
-        resolutionTitle.textContent = status === 'won' ? 'CLEARANCE GRANTED' : 'DOSSIER SURRENDERED';
-        resolutionTitle.className = status === 'won'
-          ? 'text-sm sm:text-base font-extrabold text-emerald-400 tracking-wide'
-          : 'text-sm sm:text-base font-extrabold text-red-400 tracking-wide';
-        resolutionAnswer.textContent = currentRiddle.answer;
-        resolutionScore.textContent = score;
-        sharePreview.textContent = buildShareCard();
-        resolutionPanel.classList.remove('hidden');
-      } else {
-        resolutionPanel.classList.add('hidden');
-      }
-
-      renderRiddle();
-      updateHeaderStats();
-    }
-
-    function loadCaseByIndex(index, restoreDaily = false) {
-      currentIndex = (index + dataset.length) % dataset.length;
-      currentRiddle = dataset[currentIndex];
-      tokens = buildTokens(currentRiddle.riddle, currentRiddle.id);
-      score = 100;
-      wrongGuesses = 0;
+    function resetCaseState() {
+      revealed = new Set();
       hintUsed = false;
-      status = 'playing';
-      guessInput.value = '';
-      hideFeedback();
+      wrongGuesses = 0;
+      solved = false;
+      surrendered = false;
+      const banner = document.getElementById("status-banner");
+      banner.className = "status-banner";
+      banner.textContent = "";
+      document.getElementById("guess-input").value = "";
+    }
 
-      if (restoreDaily && !practiceMode) {
-        const saved = loadDailyState(getTodayISO());
-        if (saved) {
-          score = saved.score;
-          wrongGuesses = saved.wrongGuesses;
-          hintUsed = saved.hintUsed;
-          status = saved.status;
-          const revealedSet = new Set(saved.revealedIds || []);
-          tokens.forEach(t => {
-            if (t.type === 'word' && revealedSet.has(t.id)) {
-              t.revealedByUser = true;
-            }
-          });
+    async function init() {
+      try {
+        const res = await fetch("./riddles.json", { cache: "no-store" });
+        const data = await res.json();
+        riddles = Array.isArray(data) && data.length ? data : FALLBACK;
+        if (!Array.isArray(data) || !data.length) {
+          document.getElementById("source-label").textContent = "Source: fallback (riddles.json empty)";
         }
+      } catch {
+        riddles = FALLBACK;
+        document.getElementById("source-label").textContent = "Source: fallback";
       }
 
-      updateUI();
+      const today = new Date().toISOString().slice(0, 10);
+      const todayIdx = riddles.findIndex(item => item.date === today);
+      currentIndex = todayIdx >= 0 ? todayIdx : riddles.length - 1;
+      render();
     }
 
-    function revealWord(id) {
-      if (status !== 'playing') return;
-      const token = tokens.find(t => t.type === 'word' && t.id === id);
-      if (!token || !token.redacted || token.revealedByUser) return;
-
-      token.revealedByUser = true;
-      score = Math.max(0, score - token.cost);
-      playTypewriterClack();
-      saveDailyState(getTodayISO());
-      updateUI();
-    }
-
-    function triggerHintStamp() {
-      if (status !== 'playing' || hintUsed) return;
+    document.getElementById("hint-btn").addEventListener("click", () => {
+      if (hintUsed || solved || surrendered) return;
       hintUsed = true;
-      score = Math.max(0, score - 20);
-      playStampThud();
-      saveDailyState(getTodayISO());
-      updateUI();
-    }
+      render();
+    });
 
-    function finalizeRound(won) {
-      status = won ? 'won' : 'lost';
-      if (won) {
-        playVictoryChime();
-      } else {
-        score = 0;
-        playStampThud();
-      }
-
-      if (!practiceMode) {
-        const today = getTodayISO();
-        const stats = loadStats();
-        if (stats.lastCompletedDate !== today) {
-          stats.played += 1;
-          if (won) {
-            stats.won += 1;
-            stats.streak += 1;
-            stats.maxStreak = Math.max(stats.maxStreak, stats.streak);
-            stats.bestScore = Math.max(stats.bestScore, score);
-          } else {
-            stats.streak = 0;
-          }
-          stats.lastCompletedDate = today;
-          saveStats(stats);
-        }
-        saveDailyState(today);
-      }
-      updateUI();
-    }
-
-    function handleGuessSubmit(e) {
+    document.getElementById("guess-form").addEventListener("submit", e => {
       e.preventDefault();
-      if (status !== 'playing') return;
-      const raw = guessInput.value.trim();
-      if (!raw) return;
+      if (solved || surrendered) return;
+      const r = riddles[currentIndex];
+      const input = document.getElementById("guess-input");
+      const val = norm(input.value);
+      const banner = document.getElementById("status-banner");
+      if (!val) return;
 
-      const userNorm = normalizeAnswer(raw);
-      const validAnswers = [currentRiddle.answer, ...(currentRiddle.acceptedAliases || [])]
-        .map(normalizeAnswer)
-        .filter(Boolean);
-
-      if (validAnswers.includes(userNorm)) {
-        showFeedback('VERIFIED — Correct answer!', false);
-        finalizeRound(true);
+      const accepted = new Set([norm(r.answer), ...(r.acceptedAliases || []).map(norm)]);
+      if (accepted.has(val)) {
+        solved = true;
+        const pts = currentScore(r);
+        const streak = Number(localStorage.getItem("redact_streak") || "0") + 1;
+        localStorage.setItem("redact_streak", String(streak));
+        document.getElementById("streak-badge").textContent = `${streak}🔥`;
+        banner.className = "status-banner win";
+        banner.textContent = `DECLASSIFIED — Answer: ${r.answer}. Final score: ${pts} PTS (${rankFor(pts)}).`;
+        render();
       } else {
         wrongGuesses += 1;
-        score = Math.max(0, score - 15);
-        playWrongBuzz();
-        dossierCard.classList.remove('animate-shake');
-        void dossierCard.offsetWidth; // restart animation
-        dossierCard.classList.add('animate-shake');
-        showFeedback(`ACCESS DENIED: "${raw}" is incorrect (-15 pts).`, true);
-        guessInput.value = '';
-        guessInput.focus();
-        saveDailyState(getTodayISO());
-        updateUI();
+        banner.className = "status-banner err";
+        banner.textContent = `REJECTED — "${input.value}" isn't it (-${WRONG_COST} pts).`;
+        render();
       }
-    }
-
-    function copyShareCard() {
-      const text = buildShareCard();
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('Clearance card copied to clipboard!');
-      } catch {
-        showToast('Select the preview box to copy manually.');
-      }
-      document.body.removeChild(textarea);
-    }
-
-    // ============================================================
-    // 7. EVENT LISTENERS & INITIALIZATION
-    // ============================================================
-    guessForm.addEventListener('submit', handleGuessSubmit);
-    hintStampBtn.addEventListener('click', triggerHintStamp);
-    giveUpBtn.addEventListener('click', () => finalizeRound(false));
-    copyShareBtn.addEventListener('click', copyShareCard);
-
-    playPracticeAfterBtn.addEventListener('click', () => {
-      if (!practiceMode) {
-        practiceMode = true;
-      }
-      loadCaseByIndex(currentIndex + 1, false);
     });
 
-    practiceToggle.addEventListener('click', () => {
+    document.getElementById("surrender-btn").addEventListener("click", () => {
+      if (solved || surrendered) return;
+      surrendered = true;
+      localStorage.setItem("redact_streak", "0");
+      document.getElementById("streak-badge").textContent = "0🔥";
+      const r = riddles[currentIndex];
+      const banner = document.getElementById("status-banner");
+      banner.className = "status-banner lose";
+      banner.textContent = `DOSSIER CLOSED — Answer was: ${r.answer}.`;
+      render();
+    });
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      if (currentIndex > 0) { currentIndex--; resetCaseState(); render(); }
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (currentIndex < riddles.length - 1) { currentIndex++; resetCaseState(); render(); }
+    });
+    document.getElementById("shuffle-btn").addEventListener("click", () => {
+      if (riddles.length > 1) {
+        let next = Math.floor(Math.random() * riddles.length);
+        if (next === currentIndex) next = (currentIndex + 1) % riddles.length;
+        currentIndex = next;
+        resetCaseState();
+        render();
+      }
+    });
+    document.getElementById("mode-btn").addEventListener("click", e => {
       practiceMode = !practiceMode;
-      if (practiceMode) {
-        loadCaseByIndex(currentIndex, false);
-      } else {
-        const today = getTodayISO();
-        const matchIdx = dataset.findIndex(r => r.date === today);
-        loadCaseByIndex(matchIdx >= 0 ? matchIdx : 0, true);
-      }
+      e.target.textContent = practiceMode ? "Practice" : "Daily";
     });
 
-    prevCaseBtn.addEventListener('click', () => loadCaseByIndex(currentIndex - 1, false));
-    nextCaseBtn.addEventListener('click', () => loadCaseByIndex(currentIndex + 1, false));
-    randomCaseBtn.addEventListener('click', () => {
-      const next = Math.floor(Math.random() * dataset.length);
-      loadCaseByIndex(next, false);
-    });
-
-    soundToggle.addEventListener('click', () => {
-      soundEnabled = !soundEnabled;
-      soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-      if (soundEnabled) playTypewriterClack();
-    });
-
-    statsToggle.addEventListener('click', () => {
-      updateHeaderStats();
-      statsModal.classList.remove('hidden');
-      statsModal.classList.add('flex');
-    });
-
-    closeStatsBtn.addEventListener('click', () => {
-      statsModal.classList.add('hidden');
-      statsModal.classList.remove('flex');
-    });
-
-    statsModal.addEventListener('click', (e) => {
-      if (e.target === statsModal) {
-        statsModal.classList.add('hidden');
-        statsModal.classList.remove('flex');
-      }
-    });
-
-    resetStatsBtn.addEventListener('click', () => {
-      localStorage.removeItem(STORAGE_KEY_STATS);
-      localStorage.removeItem(STORAGE_KEY_DAILY);
-      updateHeaderStats();
-      showToast('Local stats reset.');
-    });
-
-    async function initApp() {
-      const today = getTodayISO();
-      try {
-        const res = await fetch('./riddles.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const externalData = await res.json();
-        if (Array.isArray(externalData) && externalData.length > 0) {
-          dataset = externalData;
-          usingExternalJson = true;
-        }
-      } catch {
-        dataset = [...EMBEDDED_RIDDLES];
-        usingExternalJson = false;
-      }
-
-      dataSourceBadge.textContent = usingExternalJson
-        ? 'Source: ./riddles.json'
-        : 'Source: Embedded 30-day archive';
-
-      const todayIdx = dataset.findIndex(r => r.date === today);
-      loadCaseByIndex(todayIdx >= 0 ? todayIdx : 0, true);
-    }
-
-    initApp();
+    document.getElementById("streak-badge").textContent = `${localStorage.getItem("redact_streak") || "0"}🔥`;
+    init();
   </script>
 </body>
 </html>
