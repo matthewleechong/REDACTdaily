@@ -73,7 +73,7 @@
     }
     .how-to-play {
       background: #e9e3d5; border-left: 4px solid var(--ink);
-      padding: 9px 12px; font-size: 13px; line-height: 1.4; margin-bottom: 14px;
+      padding: 9px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 14px;
     }
     .legend {
       display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
@@ -82,30 +82,47 @@
       padding: 8px 0; margin-bottom: 16px;
     }
     .riddle-text {
-      font-size: 21px; line-height: 2.15; margin: 14px 0 20px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-size: 21px; line-height: 2.15; margin: 14px 0 22px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px 6px;
+    }
+    .token-wrap {
+      display: inline-flex; align-items: center; gap: 1px;
     }
     .redact-bar {
       position: relative; display: inline-flex; align-items: center;
-      justify-content: center; min-width: 54px; height: 34px; padding: 0 8px;
+      justify-content: center; min-width: 50px; height: 32px; padding: 0 8px;
       background: #141414; color: #fff; border: none; border-radius: 4px;
-      border-bottom: 3px solid var(--ok); font-family: ui-monospace, monospace;
+      border-bottom: 3px solid var(--warn); font-family: ui-monospace, monospace;
       font-size: 12px; font-weight: 700;
+      transition: transform 0.08s ease, background 0.12s ease;
     }
-    .redact-bar.cost-10 { border-bottom-color: var(--warn); }
+    .redact-bar:hover:not(:disabled) {
+      transform: translateY(-1px); background: #262626;
+    }
     .redact-bar.cost-15 { border-bottom-color: var(--hard); }
+    .plain-word {
+      padding: 0 2px; font-weight: 500;
+    }
     .revealed-word {
-      background: #fff7cc; border-bottom: 2px solid var(--ink);
+      background: #fff3b0; border-bottom: 2px solid var(--ink);
       padding: 0 5px; border-radius: 3px; font-weight: 700;
     }
+    .punct { font-weight: 600; color: var(--ink); }
     .actions-row {
       display: flex; flex-wrap: wrap; align-items: center;
       justify-content: space-between; gap: 10px; margin-bottom: 14px;
     }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .hint-btn {
       background: #fff; color: var(--crimson); border: 2px solid var(--crimson);
-      box-shadow: 3px 3px 0 var(--crimson); font-weight: 800;
+      box-shadow: 3px 3px 0 var(--crimson); font-weight: 800; font-size: 12px;
+      letter-spacing: 0.03em;
     }
+    .reveal-all-btn {
+      background: #141414; color: #f9fafb; border: 2px solid #141414;
+      font-weight: 800; font-size: 12px; letter-spacing: 0.03em;
+    }
+    .reveal-all-btn:hover:not(:disabled) { background: #27272a; }
     .hint-box {
       background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d;
       padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; font-size: 14px;
@@ -172,18 +189,21 @@
       </div>
 
       <div class="how-to-play">
-        <strong>How to play:</strong> You start with <strong>100 pts</strong>. Tap any black bar to reveal that word for its point cost, or guess early to keep a higher rank (<strong>90+ Mastermind</strong>, <strong>70+ Agent</strong>, <strong>45+ Operative</strong>).
+        <strong>How to play:</strong> You start with <strong>100 pts</strong>. Filler words are already shown for free. Tap any black bar to reveal that word for its point cost, or guess early to protect your rank (<strong>90+ Mastermind</strong>, <strong>70+ Agent</strong>, <strong>45+ Operative</strong>).
       </div>
 
       <div class="legend">
-        <div>COST: <span style="color:#15803d;font-weight:700;">-5 Filler</span> · <span style="color:#b45309;font-weight:700;">-10 Clue</span> · <span style="color:#b91c1c;font-weight:700;">-15 Key</span></div>
+        <div>COST: <span style="color:#b45309;font-weight:700;">-10 Clue</span> · <span style="color:#b91c1c;font-weight:700;">-15 Key</span> · <span style="color:#15803d;font-weight:700;">Filler words free</span></div>
         <div id="state-label">ACTIVE</div>
       </div>
 
       <div class="riddle-text" id="riddle-text"></div>
 
       <div class="actions-row">
-        <button class="hint-btn" id="hint-btn" type="button">DECLASSIFY HINT (-35 PTS)</button>
+        <div class="btn-group">
+          <button class="hint-btn" id="hint-btn" type="button">DECLASSIFY HINT (-35 PTS)</button>
+          <button class="reveal-all-btn" id="reveal-all-btn" type="button">REVEAL ALL (-0 PTS)</button>
+        </div>
         <div class="sub" style="color:var(--muted);" id="wrong-label">Wrong guesses: 0 (-15 pts each)</div>
       </div>
 
@@ -222,13 +242,19 @@
     let riddles = [];
     let currentIndex = 0;
     let practiceMode = false;
-    let revealed = new Set();
+    let freeIndices = new Set();
+    let paidRevealed = new Set();
     let hintUsed = false;
     let wrongGuesses = 0;
     let solved = false;
     let surrendered = false;
 
-    const norm = s => (s || "").toLowerCase().replace(/^(a|an|the)\s+/i, "").replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+    const norm = s => (s || "")
+      .toLowerCase()
+      .replace(/^(a|an|the)\s+/i, "")
+      .replace(/[^a-z0-9\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
 
     function rankFor(pts) {
       if (pts >= 90) return "MASTERMIND";
@@ -238,21 +264,58 @@
     }
 
     function tokensOf(riddle) {
-      return riddle.split(/\s+/).filter(Boolean);
+      return (riddle || "").split(/\s+/).filter(Boolean);
+    }
+
+    function splitToken(raw) {
+      const m = raw.match(/^([^A-Za-z0-9']*)([A-Za-z0-9']+)([^A-Za-z0-9']*)$/);
+      if (!m) return { lead: "", word: raw, trail: "" };
+      return { lead: m[1], word: m[2], trail: m[3] };
     }
 
     function costFor(riddle, idx) {
       const w = Array.isArray(riddle.redactWeights) ? riddle.redactWeights[idx] : null;
       if (w === -5 || w === -10 || w === -15) return Math.abs(w);
-      const clean = norm(tokensOf(riddle)[idx] || "");
+      const clean = norm(splitToken(tokensOf(riddle.riddle)[idx] || "").word);
       if (clean.length <= 3) return 5;
       if (clean.length >= 7) return 15;
       return 10;
     }
 
+    function seedFreeWords(riddle) {
+      freeIndices = new Set();
+      const words = tokensOf(riddle.riddle);
+      words.forEach((_, idx) => {
+        if (costFor(riddle, idx) === 5) freeIndices.add(idx);
+      });
+      // Guarantee at least ~35% of words are visible so the player always has a readable sentence skeleton
+      const targetVisible = Math.max(2, Math.floor(words.length * 0.35));
+      if (freeIndices.size < targetVisible) {
+        const candidates = words
+          .map((_, idx) => ({ idx, cost: costFor(riddle, idx), len: splitToken(words[idx]).word.length }))
+          .filter(item => !freeIndices.has(item.idx))
+          .sort((a, b) => a.cost - b.cost || a.len - b.len);
+        for (const c of candidates) {
+          if (freeIndices.size >= targetVisible) break;
+          freeIndices.add(c.idx);
+        }
+      }
+    }
+
+    function remainingRedactedCost(riddle) {
+      const words = tokensOf(riddle.riddle);
+      let total = 0;
+      words.forEach((_, idx) => {
+        if (!freeIndices.has(idx) && !paidRevealed.has(idx)) {
+          total += costFor(riddle, idx);
+        }
+      });
+      return total;
+    }
+
     function currentScore(riddle) {
       let pts = 100;
-      revealed.forEach(i => { pts -= costFor(riddle, i); });
+      paidRevealed.forEach(i => { pts -= costFor(riddle, i); });
       if (hintUsed) pts -= HINT_COST;
       pts -= wrongGuesses * WRONG_COST;
       return Math.max(0, pts);
@@ -265,6 +328,10 @@
       const caseNum = r.id ?? String(currentIndex + 1).padStart(2, "0");
       const pts = currentScore(r);
       const isTopSecret = r.difficulty === "TOP SECRET";
+      const remCost = remainingRedactedCost(r);
+      const words = tokensOf(r.riddle);
+      const totalPaidSlots = words.length - freeIndices.size;
+      const keptRedacted = words.filter((_, i) => !freeIndices.has(i) && !paidRevealed.has(i)).length;
 
       document.getElementById("dossier").classList.toggle("top-secret", isTopSecret);
       document.getElementById("tier-badge").classList.toggle("top-secret", isTopSecret);
@@ -277,23 +344,44 @@
 
       const hintBtn = document.getElementById("hint-btn");
       hintBtn.disabled = hintUsed || solved || surrendered;
-      hintBtn.textContent = hintUsed ? "HINT DECLASSIFIED (-35 PTS)" : `DECLASSIFY HINT (-${HINT_COST} PTS)`;
+      hintBtn.textContent = hintUsed ? `HINT DECLASSIFIED (-${HINT_COST} PTS)` : `DECLASSIFY HINT (-${HINT_COST} PTS)`;
+
+      const revealAllBtn = document.getElementById("reveal-all-btn");
+      revealAllBtn.disabled = keptRedacted === 0 || solved || surrendered;
+      revealAllBtn.textContent = keptRedacted === 0 ? "ALL WORDS REVEALED" : `REVEAL ALL (-${remCost} PTS)`;
 
       const hintBox = document.getElementById("hint-box");
       hintBox.classList.toggle("hidden", !hintUsed);
       hintBox.textContent = `HINT: ${r.hint || "No hint recorded."}`;
 
-      const words = tokensOf(r.riddle);
       const container = document.getElementById("riddle-text");
       container.innerHTML = "";
 
-      words.forEach((word, idx) => {
-        const isOpen = revealed.has(idx) || solved || surrendered;
-        if (isOpen) {
+      words.forEach((raw, idx) => {
+        const { lead, word, trail } = splitToken(raw);
+        const wrap = document.createElement("span");
+        wrap.className = "token-wrap";
+
+        if (lead) {
+          const lp = document.createElement("span");
+          lp.className = "punct";
+          lp.textContent = lead;
+          wrap.appendChild(lp);
+        }
+
+        const isFree = freeIndices.has(idx);
+        const isPaidOpen = paidRevealed.has(idx) || solved || surrendered;
+
+        if (isFree) {
+          const span = document.createElement("span");
+          span.className = "plain-word";
+          span.textContent = word;
+          wrap.appendChild(span);
+        } else if (isPaidOpen) {
           const span = document.createElement("span");
           span.className = "revealed-word";
           span.textContent = word;
-          container.appendChild(span);
+          wrap.appendChild(span);
         } else {
           const cost = costFor(r, idx);
           const btn = document.createElement("button");
@@ -303,21 +391,29 @@
           btn.title = `Reveal word for -${cost} pts`;
           btn.addEventListener("click", () => {
             if (solved || surrendered) return;
-            revealed.add(idx);
+            paidRevealed.add(idx);
             render();
           });
-          container.appendChild(btn);
+          wrap.appendChild(btn);
         }
+
+        if (trail) {
+          const tp = document.createElement("span");
+          tp.className = "punct";
+          tp.textContent = trail;
+          wrap.appendChild(tp);
+        }
+
+        container.appendChild(wrap);
       });
 
-      const kept = words.length - revealed.size;
-      document.getElementById("redacted-count").textContent = `Kept redacted: ${Math.max(0, kept)} / ${words.length}`;
+      document.getElementById("redacted-count").textContent = `Kept redacted: ${keptRedacted} / ${totalPaidSlots}`;
       document.getElementById("prev-btn").disabled = currentIndex === 0;
       document.getElementById("next-btn").disabled = currentIndex >= riddles.length - 1;
     }
 
     function resetCaseState() {
-      revealed = new Set();
+      paidRevealed = new Set();
       hintUsed = false;
       wrongGuesses = 0;
       solved = false;
@@ -326,6 +422,7 @@
       banner.className = "status-banner";
       banner.textContent = "";
       document.getElementById("guess-input").value = "";
+      if (riddles[currentIndex]) seedFreeWords(riddles[currentIndex]);
     }
 
     async function init() {
@@ -344,12 +441,23 @@
       const today = new Date().toISOString().slice(0, 10);
       const todayIdx = riddles.findIndex(item => item.date === today);
       currentIndex = todayIdx >= 0 ? todayIdx : riddles.length - 1;
+      seedFreeWords(riddles[currentIndex]);
       render();
     }
 
     document.getElementById("hint-btn").addEventListener("click", () => {
       if (hintUsed || solved || surrendered) return;
       hintUsed = true;
+      render();
+    });
+
+    document.getElementById("reveal-all-btn").addEventListener("click", () => {
+      if (solved || surrendered) return;
+      const r = riddles[currentIndex];
+      const words = tokensOf(r.riddle);
+      words.forEach((_, idx) => {
+        if (!freeIndices.has(idx)) paidRevealed.add(idx);
+      });
       render();
     });
 
