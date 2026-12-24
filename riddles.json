@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "date": "2026-12-24",
+    "difficulty": "CLASSIFIED",
+    "riddle": "The more holes it has, the more it can hold; close them all, and it catches nothing.",
+    "answer": "Net",
+    "acceptedAliases": [
+      "cargo net",
+      "fishing net",
+      "mesh",
+      "net",
+      "nets"
+    ],
+    "hint": "Its strength lies entirely in the empty spaces between the knots.",
+    "redactWeights": [
+      -5,
+      -10,
+      -10,
+      -5,
+      -10,
+      -5,
+      -10,
+      -5,
+      -10,
+      -10,
+      -10,
+      -10,
+      -10,
+      -5,
+      -5,
+      -15,
+      -15
+    ]
+  }
+]
