@@ -35,8 +35,10 @@ def normalize_text(value: str) -> str:
 def load_riddles(path: Path) -> list[dict]:
     if not path.exists():
         return []
-    with path.open("r", encoding="utf-8") as f:
-        data = json.load(f)
+    raw = path.read_text(encoding="utf-8").strip()
+    if not raw:
+        return []
+    data = json.loads(raw)
     if not isinstance(data, list):
         raise ValueError("riddles.json must contain a JSON array.")
     return data
