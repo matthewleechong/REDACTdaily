@@ -190,11 +190,11 @@
         <div class="logo">REDACT</div>
         <div>
           <div style="font-weight:700;">3-ROUND DEDUCTION RUN</div>
-          <div class="sub" id="source-label">Source: ./riddles.json</div>
+          <div class="sub" id="source-label">Daily Case Feed</div>
         </div>
       </div>
       <div class="controls">
-        <button id="restart-btn" type="button">New 3-Round Run</button>
+        <button id="restart-btn" type="button">Mode: Daily</button>
         <div class="sub" id="best-label">Best Run: —</div>
         <div class="sub">Streak <span id="streak-badge">0🔥</span></div>
       </div>
@@ -541,6 +541,7 @@
     const FILLERS = new Set(["a","an","the","is","are","was","were","it","i","am","to","of","in","on","at","for","with","and","or","but","my","your"]);
 
     let allPool = [];
+    let isPracticeMode = false;
     let runRiddles = [];
     let roundIndex = 0;
     let bankTotal = 0;
@@ -903,13 +904,12 @@
         const data = await res.json();
         if (Array.isArray(data) && data.length) {
           sourceData = data;
-          document.getElementById("source-label").textContent = `Source: ./riddles.json (${data.length} loaded + 30 bank)`;
-        } else {
-          document.getElementById("source-label").textContent = "Source: 30-riddle bank";
         }
-      } catch {
-        document.getElementById("source-label").textContent = "Source: 30-riddle bank";
-      }
+      } catch {}
+
+      document.getElementById("source-label").textContent = isPracticeMode
+        ? "Archive Pool • Endless Practice"
+        : "Daily Case Feed";
 
       runRiddles = buildRunSet(sourceData);
       bankTotal = 0;
@@ -983,7 +983,13 @@
       if (roundIndex < TOTAL_ROUNDS - 1) startRound(roundIndex + 1);
     });
 
-    document.getElementById("restart-btn").addEventListener("click", () => {
+    document.getElementById("restart-btn").addEventListener("click", (e) => {
+      isPracticeMode = !isPracticeMode;
+      e.target.textContent = isPracticeMode ? "Mode: Practice" : "Mode: Daily";
+      document.getElementById("source-label").textContent = isPracticeMode
+        ? "Archive Pool • Endless Practice"
+        : "Daily Case Feed";
+
       runRiddles = buildRunSet(allPool);
       bankTotal = 0;
       roundScores = [null, null, null];
