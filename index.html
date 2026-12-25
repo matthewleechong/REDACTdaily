@@ -173,7 +173,7 @@
       </div>
       <div class="controls">
         <button id="restart-btn" type="button">New 3-Round Run</button>
-        <div class="sub" style="align-self:center;" id="best-label">Best Total: 0 PTS</div>
+        <div class="sub" style="align-self:center;" id="best-label">Best Total: —</div>
         <button id="stats-btn" type="button">Streak <span id="streak-badge">0🔥</span></button>
       </div>
     </div>
@@ -189,16 +189,16 @@
         <div id="case-meta">CASE #01 • 2026-12-24</div>
         <div class="badges">
           <span class="tier" id="tier-badge">CLASSIFIED</span>
-          <span class="score-pill" id="score-pill">100 PTS • MASTERMIND</span>
+          <span class="score-pill" id="score-pill">100 PTS • AGENT</span>
         </div>
       </div>
 
-     <div class="how-to-play">
-        <strong>HOW TO PLAY:</strong> Start at <strong>100 pts</strong> and carry your score straight through all 3 riddles. Filler words are <strong>free and already revealed</strong> to give you the sentence skeleton. Hints, reveals, and wrong guesses can push you into <strong>negative points</strong>—highest total after Round 3 wins.
+      <div class="how-to-play">
+        <strong>HOW TO PLAY:</strong> Start at <strong>100 pts</strong> and carry your score straight through all 3 riddles. Filler words are <strong>free and already revealed</strong> to give you the sentence skeleton. Hints (<strong>-25</strong>), reveals (<strong>-10 / -15</strong>), and wrong guesses (<strong>-10</strong>) can push you into <strong>negative points</strong>, while solving each round awards <strong>+35 pts</strong> to dig out—highest total after Round 3 wins.
       </div>
 
       <div class="legend">
-        <div>COST: <span style="color:#b45309;font-weight:700;">-10 Clue</span> · <span style="color:#b91c1c;font-weight:700;">-15 Key</span> · <span style="color:#15803d;font-weight:700;">Filler free</span></div>
+        <div>COST: <span style="color:#b45309;font-weight:700;">-10 Clue</span> · <span style="color:#b91c1c;font-weight:700;">-15 Key</span> · <span style="color:#15803d;font-weight:700;">Filler free</span> · <span style="color:#14532d;font-weight:700;">Solve +35</span></div>
         <div id="state-label">ACTIVE</div>
       </div>
 
@@ -206,10 +206,10 @@
 
       <div class="actions-row">
         <div class="btn-group">
-          <button class="hint-btn" id="hint-btn" type="button">DECLASSIFY HINT (-35 PTS)</button>
+          <button class="hint-btn" id="hint-btn" type="button">DECLASSIFY HINT (-25 PTS)</button>
           <button class="reveal-all-btn" id="reveal-all-btn" type="button">REVEAL ALL (-0 PTS)</button>
         </div>
-        <div class="sub" style="color:var(--muted);" id="wrong-label">Wrong guesses: 0 (-15 pts each)</div>
+        <div class="sub" style="color:var(--muted);" id="wrong-label">Wrong guesses: 0 (-10 pts each)</div>
       </div>
 
       <div class="hint-box hidden" id="hint-box"></div>
@@ -267,9 +267,10 @@
     ];
 
     const STARTING_SCORE = 100;
-    const HINT_COST = 35;
-    const WRONG_COST = 15;
+    const HINT_COST = 25;
+    const WRONG_COST = 10;
     const SURRENDER_COST = 25;
+    const SOLVE_BONUS = 35;
     const TOTAL_ROUNDS = 3;
 
     let runRiddles = [];
@@ -349,17 +350,18 @@
       return total;
     }
 
-    function roundPenalty(riddle) {
-      let pen = 0;
-      paidRevealed.forEach(i => { pen += costFor(riddle, i); });
-      if (hintUsed) pen += HINT_COST;
-      pen += wrongGuesses * WRONG_COST;
-      if (lastOutcome === "SURRENDERED") pen += SURRENDER_COST;
-      return pen;
+    function roundDelta(riddle) {
+      let delta = 0;
+      paidRevealed.forEach(i => { delta -= costFor(riddle, i); });
+      if (hintUsed) delta -= HINT_COST;
+      delta -= wrongGuesses * WRONG_COST;
+      if (lastOutcome === "SOLVED") delta += SOLVE_BONUS;
+      if (lastOutcome === "SURRENDERED") delta -= SURRENDER_COST;
+      return delta;
     }
 
     function liveTotalScore(riddle) {
-      return carryScore - roundPenalty(riddle);
+      return carryScore + roundDelta(riddle);
     }
 
     function updateBestLabel() {
@@ -512,9 +514,13 @@
       const nextBtn = document.getElementById("next-round-btn");
       const copyBtn = document.getElementById("copy-card-btn");
 
+      const outcomeText = outcome === "SOLVED"
+        ? `SOLVED (+${SOLVE_BONUS} PTS)`
+        : `SURRENDERED (-${SURRENDER_COST} PTS)`;
+
       if (roundIndex < TOTAL_ROUNDS - 1) {
         banner.className = outcome === "SOLVED" ? "status-banner win" : "status-banner lose";
-        banner.textContent = `${outcome} — Answer: ${answerText}. Carried-over total: ${finalPts} PTS.`;
+        banner.textContent = `${outcomeText} — Answer: ${answerText}. Carried-over total: ${finalPts} PTS.`;
         nextBtn.textContent = `Advance to Round ${roundIndex + 2} →`;
         nextBtn.classList.remove("hidden");
         copyBtn.classList.add("hidden");
@@ -528,7 +534,7 @@
         updateBestLabel();
 
         banner.className = finalPts >= 0 ? "status-banner win" : "status-banner lose";
-        banner.textContent = `3-ROUND DEBRIEF — Answer: ${answerText}. Final Total: ${finalPts} PTS (${rankFor(finalPts)}). Rounds: ${roundScores.join(" → ")}.`;
+        banner.textContent = `3-ROUND DEBRIEF (${outcomeText}) — Answer: ${answerText}. Final Total: ${finalPts} PTS (${rankFor(finalPts)}). Rounds: ${roundScores.join(" → ")}.`;
         nextBtn.classList.add("hidden");
         copyBtn.classList.remove("hidden");
       }
