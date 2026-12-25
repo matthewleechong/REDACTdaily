@@ -15,7 +15,6 @@
       --crimson: #c81e1e;
       --ok: #16a34a;
       --warn: #d97706;
-      --hard: #dc2626;
       --border: #272e3a;
     }
     * { box-sizing: border-box; }
@@ -37,13 +36,13 @@
       padding: 6px 10px; border-radius: 4px; letter-spacing: 0.08em;
     }
     .sub { font-size: 12px; color: #9ca3af; font-family: ui-monospace, monospace; }
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button {
       background: var(--panel); color: #e5e7eb; border: 1px solid var(--border);
       padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;
     }
     button:hover:not(:disabled) { border-color: #6b7280; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     .nav-bar {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--panel); border: 1px solid var(--border);
@@ -57,6 +56,12 @@
     }
     .round-pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
     .round-pill.done { background: #14532d; color: #dcfce7; border-color: #16a34a; }
+    .intel-dots { display: inline-flex; gap: 5px; vertical-align: middle; margin-left: 6px; }
+    .intel-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); display: inline-block;
+    }
+    .intel-dot.spent { background: #374151; }
     .dossier {
       background: var(--paper); color: var(--ink); border-radius: 8px;
       padding: 22px; border: 2px solid #d6d0c4;
@@ -78,7 +83,6 @@
       background: var(--ink); color: var(--accent); padding: 4px 10px;
       border-radius: 4px; font-weight: 800;
     }
-    .score-pill.negative { background: var(--crimson); color: #fff; }
     .how-to-play {
       background: #e9e3d5; border-left: 4px solid var(--ink);
       padding: 9px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 14px;
@@ -90,20 +94,21 @@
       padding: 8px 0; margin-bottom: 16px;
     }
     .riddle-text {
-      font-size: 21px; line-height: 2.15; margin: 14px 0 22px;
+      font-size: 21px; line-height: 2.2; margin: 14px 0 20px;
       display: flex; flex-wrap: wrap; align-items: center; gap: 7px 6px;
     }
     .token-wrap { display: inline-flex; align-items: center; gap: 1px; }
     .redact-bar {
-      position: relative; display: inline-flex; align-items: center;
-      justify-content: center; min-width: 50px; height: 32px; padding: 0 8px;
-      background: #141414; color: #fff; border: none; border-radius: 4px;
-      border-bottom: 3px solid var(--warn); font-family: ui-monospace, monospace;
-      font-size: 12px; font-weight: 700;
-      transition: transform 0.08s ease, background 0.12s ease;
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 32px; padding: 0 8px; background: #141414; color: #e5e7eb;
+      border: none; border-radius: 4px; border-bottom: 3px solid var(--accent);
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.14em; transition: transform 0.12s ease, background 0.12s ease;
     }
     .redact-bar:hover:not(:disabled) { transform: translateY(-1px); background: #262626; }
-    .redact-bar.cost-15 { border-bottom-color: var(--hard); }
+    .redact-bar.cascade {
+      transform: scale(1.08); background: var(--accent); color: #111;
+    }
     .plain-word { padding: 0 2px; font-weight: 500; }
     .revealed-word {
       background: #fff3b0; border-bottom: 2px solid var(--ink);
@@ -112,24 +117,37 @@
     .punct { font-weight: 600; color: var(--ink); }
     .actions-row {
       display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 10px; margin-bottom: 14px;
+      justify-content: space-between; gap: 10px; margin-bottom: 12px;
     }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .intel-btn {
+      background: #141414; color: #f9fafb; border: 2px solid #141414;
+      font-weight: 800; font-size: 12px;
+    }
     .hint-btn {
       background: #fff; color: var(--crimson); border: 2px solid var(--crimson);
       box-shadow: 3px 3px 0 var(--crimson); font-weight: 800; font-size: 12px;
-      letter-spacing: 0.03em;
     }
-    .reveal-all-btn {
-      background: #141414; color: #f9fafb; border: 2px solid #141414;
-      font-weight: 800; font-size: 12px; letter-spacing: 0.03em;
+    .concede-btn {
+      background: transparent; color: var(--muted); border: 1px solid #9ca3af;
+      font-size: 12px;
     }
-    .reveal-all-btn:hover:not(:disabled) { background: #27272a; }
-    .hint-box {
+    .intel-tray {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .intel-chip {
       background: #fee2e2; border: 1px solid #fca5a5; color: #7f1d1d;
-      padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; font-size: 14px;
+      padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 600;
     }
-    .guess-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .intel-chip.pattern {
+      background: #fef3c7; border-color: #f59e0b; color: #78350f;
+      font-family: ui-monospace, monospace; letter-spacing: 0.14em;
+    }
+    .pattern-bar {
+      font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted);
+      margin-bottom: 8px; letter-spacing: 0.08em;
+    }
+    .guess-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .guess-row input {
       flex: 1; padding: 11px 12px; border: 2px solid var(--ink);
       border-radius: 6px; font-size: 15px; background: #fff; color: var(--ink);
@@ -138,13 +156,17 @@
       background: var(--accent); color: var(--ink); border: 2px solid var(--ink);
       font-weight: 800; padding: 0 18px;
     }
+    .guess-log {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .guess-tag {
+      font-family: ui-monospace, monospace; font-size: 11px; padding: 3px 8px;
+      border-radius: 999px; background: #e5e0d5; color: var(--ink);
+    }
+    .guess-tag.warm { background: #fde68a; color: #78350f; font-weight: 700; }
     .footer-row {
       display: flex; justify-content: space-between; align-items: center;
       font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted);
-    }
-    .link-btn {
-      background: none; border: none; color: var(--ink); text-decoration: underline;
-      padding: 0; font-family: ui-monospace, monospace; font-size: 12px;
     }
     .status-banner {
       margin-top: 14px; padding: 14px; border-radius: 6px;
@@ -167,21 +189,21 @@
       <div class="brand">
         <div class="logo">REDACT</div>
         <div>
-          <div style="font-weight:700;">3-ROUND CARRYOVER DOSSIER</div>
+          <div style="font-weight:700;">3-ROUND DEDUCTION RUN</div>
           <div class="sub" id="source-label">Source: ./riddles.json</div>
         </div>
       </div>
       <div class="controls">
         <button id="restart-btn" type="button">New 3-Round Run</button>
-        <div class="sub" style="align-self:center;" id="best-label">Best Total: —</div>
-        <button id="stats-btn" type="button">Streak <span id="streak-badge">0🔥</span></button>
+        <div class="sub" id="best-label">Best Run: —</div>
+        <div class="sub">Streak <span id="streak-badge">0🔥</span></div>
       </div>
     </div>
 
     <div class="nav-bar">
       <div id="round-label">ROUND 1 / 3</div>
       <div class="round-pills" id="round-pills"></div>
-      <div id="carry-label">Carried in: 100 PTS</div>
+      <div id="bank-label">Run Bank: 0 PTS</div>
     </div>
 
     <div class="dossier" id="dossier">
@@ -189,16 +211,18 @@
         <div id="case-meta">CASE #01 • 2026-12-24</div>
         <div class="badges">
           <span class="tier" id="tier-badge">CLASSIFIED</span>
-          <span class="score-pill" id="score-pill">100 PTS • AGENT</span>
+          <span class="score-pill" id="round-cap-pill">MAX 100 PTS</span>
         </div>
       </div>
 
       <div class="how-to-play">
-        <strong>HOW TO PLAY:</strong> Start at <strong>100 pts</strong> and carry your score straight through all 3 riddles. Filler words are <strong>free and already revealed</strong> to give you the sentence skeleton. Hints (<strong>-25</strong>), reveals (<strong>-10 / -15</strong>), and wrong guesses (<strong>-10</strong>) can push you into <strong>negative points</strong>, while solving each round awards <strong>+35 pts</strong> to dig out—highest total after Round 3 wins.
+        <strong>HOW TO PLAY:</strong> Each round gives you <strong>3 Intel tokens</strong>. Tap a black bar to cascade-reveal matching words, or spend Intel on a <strong>Wiretap</strong> or <strong>Letter Ping</strong>. Clean solves bank bonus points into your 3-round total—<strong>Concede &amp; Read</strong> ends a round at 0 with zero debt.
       </div>
 
       <div class="legend">
-        <div>COST: <span style="color:#b45309;font-weight:700;">-10 Clue</span> · <span style="color:#b91c1c;font-weight:700;">-15 Key</span> · <span style="color:#15803d;font-weight:700;">Filler free</span> · <span style="color:#14532d;font-weight:700;">Solve +35</span></div>
+        <div>
+          INTEL: <span class="intel-dots" id="intel-dots"></span>
+        </div>
         <div id="state-label">ACTIVE</div>
       </div>
 
@@ -206,28 +230,33 @@
 
       <div class="actions-row">
         <div class="btn-group">
-          <button class="hint-btn" id="hint-btn" type="button">DECLASSIFY HINT (-25 PTS)</button>
-          <button class="reveal-all-btn" id="reveal-all-btn" type="button">REVEAL ALL (-0 PTS)</button>
+          <button class="hint-btn" id="hint-btn" type="button">WIRETAP HINT (1 INTEL)</button>
+          <button class="intel-btn" id="ping-btn" type="button">LETTER PING (1 INTEL)</button>
+          <button class="concede-btn" id="concede-btn" type="button">CONCEDE &amp; READ</button>
         </div>
-        <div class="sub" style="color:var(--muted);" id="wrong-label">Wrong guesses: 0 (-10 pts each)</div>
+        <div class="sub" style="color:var(--muted);" id="strikes-label">Strikes: 0 / 3</div>
       </div>
 
-      <div class="hint-box hidden" id="hint-box"></div>
+      <div class="intel-tray" id="intel-tray"></div>
+
+      <div class="pattern-bar" id="pattern-bar">ANSWER SHAPE: _ _ _</div>
 
       <form class="guess-row" id="guess-form">
-        <input id="guess-input" type="text" placeholder="Enter your answer..." autocomplete="off" />
-        <button class="submit-btn" type="submit">SUBMIT</button>
+        <input id="guess-input" type="text" placeholder="Type your deduction..." autocomplete="off" />
+        <button class="submit-btn" type="submit">LOCK IN</button>
       </form>
 
+      <div class="guess-log" id="guess-log"></div>
+
       <div class="footer-row">
-        <button class="link-btn" id="surrender-btn" type="button">Surrender Round (-25 PTS)</button>
-        <div id="redacted-count">Kept redacted: 0 / 0</div>
+        <div id="payout-preview">Solve payout: +125 PTS (Clean Sweep)</div>
+        <div id="redacted-count">Bars left: 0</div>
       </div>
 
       <div class="status-banner" id="status-banner"></div>
       <div class="next-round-row hidden" id="next-round-row">
-        <button class="next-round-btn" id="next-round-btn" type="button">Advance to Round 2 →</button>
-        <button id="copy-card-btn" class="hidden" type="button">Copy 3-Round Score Card</button>
+        <button class="next-round-btn" id="next-round-btn" type="button">Next Round →</button>
+        <button id="copy-card-btn" class="hidden" type="button">Copy Run Receipt</button>
       </div>
     </div>
   </div>
@@ -241,8 +270,7 @@
         riddle: "The more holes it has, the more it can hold; close them all, and it catches nothing.",
         answer: "net",
         acceptedAliases: ["net", "a net", "fishing net"],
-        hint: "Its strength lies entirely in the empty spaces between the knots.",
-        redactWeights: [-5, -10, -15, -5, -10, -5, -10, -15, -10, -5, -10, -5, -15, -15]
+        hint: "Its strength lies entirely in the empty spaces between the knots."
       },
       {
         id: 2,
@@ -251,8 +279,7 @@
         riddle: "The more you take out of me, the bigger I grow, yet I weigh nothing at all.",
         answer: "hole",
         acceptedAliases: ["hole", "a hole"],
-        hint: "Digging makes more of me.",
-        redactWeights: [-5, -10, -5, -10, -10, -5, -5, -15, -5, -15, -5, -10, -15, -10, -5]
+        hint: "Digging makes more of me."
       },
       {
         id: 3,
@@ -261,28 +288,28 @@
         riddle: "I speak without a mouth and hear without ears; I have no body, yet wind wakes me.",
         answer: "echo",
         acceptedAliases: ["echo", "an echo"],
-        hint: "Shout in a canyon and wait a second.",
-        redactWeights: [-5, -15, -10, -5, -15, -5, -15, -10, -15, -5, -10, -15, -10, -15, -10, -15]
+        hint: "Shout in a canyon and wait a second."
       }
     ];
 
-    const STARTING_SCORE = 100;
-    const HINT_COST = 25;
-    const WRONG_COST = 10;
-    const SURRENDER_COST = 25;
-    const SOLVE_BONUS = 35;
     const TOTAL_ROUNDS = 3;
+    const MAX_INTEL = 3;
+    const MAX_STRIKES = 3;
+    const FILLERS = new Set(["a","an","the","is","are","was","were","it","i","am","to","of","in","on","at","for","with","and","or","but","my","your"]);
 
     let runRiddles = [];
     let roundIndex = 0;
-    let carryScore = STARTING_SCORE;
+    let bankTotal = 0;
     let roundScores = [];
-    let roundStates = [];
+    let roundReceipts = [];
 
     let freeIndices = new Set();
-    let paidRevealed = new Set();
+    let revealedIndices = new Set();
+    let intelLeft = MAX_INTEL;
     let hintUsed = false;
-    let wrongGuesses = 0;
+    let pingedPositions = new Set();
+    let strikes = 0;
+    let guesses = [];
     let finished = false;
     let lastOutcome = "";
 
@@ -293,94 +320,90 @@
       .replace(/\s+/g, " ")
       .trim();
 
-    function rankFor(pts) {
-      if (pts >= 240) return "MASTERMIND";
-      if (pts >= 150) return "AGENT";
-      if (pts >= 50) return "OPERATIVE";
-      if (pts >= 0) return "ROOKIE";
-      return "COMPROMISED";
-    }
-
-    function tokensOf(riddle) {
-      return (riddle || "").split(/\s+/).filter(Boolean);
-    }
-
     function splitToken(raw) {
       const m = raw.match(/^([^A-Za-z0-9']*)([A-Za-z0-9']+)([^A-Za-z0-9']*)$/);
       if (!m) return { lead: "", word: raw, trail: "" };
       return { lead: m[1], word: m[2], trail: m[3] };
     }
 
-    function costFor(riddle, idx) {
-      const w = Array.isArray(riddle.redactWeights) ? riddle.redactWeights[idx] : null;
-      if (w === -5 || w === -10 || w === -15) return Math.abs(w);
-      const clean = norm(splitToken(tokensOf(riddle.riddle)[idx] || "").word);
-      if (clean.length <= 3) return 5;
-      if (clean.length >= 7) return 15;
-      return 10;
+    function tokensOf(riddle) {
+      return (riddle || "").split(/\s+/).filter(Boolean);
     }
 
     function seedFreeWords(riddle) {
       freeIndices = new Set();
+      revealedIndices = new Set();
       const words = tokensOf(riddle.riddle);
-      words.forEach((_, idx) => {
-        if (costFor(riddle, idx) === 5) freeIndices.add(idx);
+      words.forEach((raw, idx) => {
+        const clean = norm(splitToken(raw).word);
+        if (!clean || FILLERS.has(clean)) freeIndices.add(idx);
       });
-      const targetVisible = Math.max(2, Math.floor(words.length * 0.35));
-      if (freeIndices.size < targetVisible) {
-        const candidates = words
-          .map((_, idx) => ({ idx, cost: costFor(riddle, idx), len: splitToken(words[idx]).word.length }))
-          .filter(item => !freeIndices.has(item.idx))
-          .sort((a, b) => a.cost - b.cost || a.len - b.len);
-        for (const c of candidates) {
-          if (freeIndices.size >= targetVisible) break;
-          freeIndices.add(c.idx);
+      const minSkeleton = Math.max(2, Math.floor(words.length * 0.3));
+      if (freeIndices.size < minSkeleton) {
+        const order = words
+          .map((raw, idx) => ({ idx, len: splitToken(raw).word.length }))
+          .filter(x => !freeIndices.has(x.idx))
+          .sort((a, b) => a.len - b.len);
+        for (const item of order) {
+          if (freeIndices.size >= minSkeleton) break;
+          freeIndices.add(item.idx);
         }
       }
     }
 
-    function remainingRedactedCost(riddle) {
-      const words = tokensOf(riddle.riddle);
-      let total = 0;
-      words.forEach((_, idx) => {
-        if (!freeIndices.has(idx) && !paidRevealed.has(idx)) {
-          total += costFor(riddle, idx);
-        }
-      });
-      return total;
+    function answerLetters(answer) {
+      return norm(answer).replace(/\s+/g, "").split("");
     }
 
-    function roundDelta(riddle) {
-      let delta = 0;
-      paidRevealed.forEach(i => { delta -= costFor(riddle, i); });
-      if (hintUsed) delta -= HINT_COST;
-      delta -= wrongGuesses * WRONG_COST;
-      if (lastOutcome === "SOLVED") delta += SOLVE_BONUS;
-      if (lastOutcome === "SURRENDERED") delta -= SURRENDER_COST;
-      return delta;
+    function formatShape(answer) {
+      const clean = norm(answer);
+      const letters = answerLetters(answer);
+      const slots = letters.map((ch, i) => (pingedPositions.has(i) ? ch.toUpperCase() : "_"));
+      return `ANSWER SHAPE: ${slots.join(" ")}  (${clean.split(" ").length}w · ${letters.length} letters)`;
     }
 
-    function liveTotalScore(riddle) {
-      return carryScore + roundDelta(riddle);
+    function pendingPayout() {
+      const spent = MAX_INTEL - intelLeft;
+      const strikePenalty = strikes * 15;
+      const base = Math.max(25, 100 - spent * 20 - strikePenalty);
+      const cleanSweep = spent === 0 && strikes === 0 ? 25 : 0;
+      return base + cleanSweep;
     }
 
-    function updateBestLabel() {
-      const raw = localStorage.getItem("redact_best_total");
-      const best = raw === null ? "—" : `${Number(raw)} PTS`;
-      document.getElementById("best-label").textContent = `Best Total: ${best}`;
+    function rankForRun(total) {
+      if (total >= 300) return "PHANTOM";
+      if (total >= 210) return "MASTERMIND";
+      if (total >= 120) return "AGENT";
+      return "ROOKIE";
+    }
+
+    function updateHeaderStats() {
+      const best = localStorage.getItem("redact_best_run");
+      document.getElementById("best-label").textContent = `Best Run: ${best === null ? "—" : `${best} PTS`}`;
       document.getElementById("streak-badge").textContent = `${localStorage.getItem("redact_streak") || "0"}🔥`;
+      document.getElementById("bank-label").textContent = `Run Bank: ${bankTotal} PTS`;
+    }
+
+    function renderDots() {
+      const dots = document.getElementById("intel-dots");
+      dots.innerHTML = "";
+      for (let i = 0; i < MAX_INTEL; i++) {
+        const d = document.createElement("span");
+        d.className = `intel-dot ${i < intelLeft ? "" : "spent"}`;
+        dots.appendChild(d);
+      }
     }
 
     function renderPills() {
-      const pills = document.getElementById("round-pills");
-      pills.innerHTML = "";
+      const wrap = document.getElementById("round-pills");
+      wrap.innerHTML = "";
       for (let i = 0; i < TOTAL_ROUNDS; i++) {
         const el = document.createElement("span");
         el.className = "round-pill";
         if (i === roundIndex) el.classList.add("active");
-        else if (roundStates[i]) el.classList.add("done");
-        el.textContent = roundStates[i] ? `R${i + 1}: ${roundScores[i]}` : `R${i + 1}`;
-        pills.appendChild(el);
+        else if (roundScores[i] !== null) el.classList.add("done");
+        el.textContent = roundScores[i] !== null ? `R${i + 1}: +${roundScores[i]}` : `R${i + 1}`;
+        wrap.appendChild(el);
       }
     }
 
@@ -388,40 +411,59 @@
       const r = runRiddles[roundIndex];
       if (!r) return;
 
-      const pts = liveTotalScore(r);
-      const isTopSecret = r.difficulty === "TOP SECRET";
-      const remCost = remainingRedactedCost(r);
       const words = tokensOf(r.riddle);
-      const totalPaidSlots = words.length - freeIndices.size;
-      const keptRedacted = words.filter((_, i) => !freeIndices.has(i) && !paidRevealed.has(i)).length;
+      const barsLeft = words.filter((_, i) => !freeIndices.has(i) && !revealedIndices.has(i)).length;
+      const payout = pendingPayout();
 
       document.getElementById("round-label").textContent = `ROUND ${roundIndex + 1} / ${TOTAL_ROUNDS}`;
-      document.getElementById("carry-label").textContent = `Carried in: ${carryScore} PTS`;
+      document.getElementById("bank-label").textContent = `Run Bank: ${bankTotal} PTS`;
+      document.getElementById("case-meta").textContent = `CASE #${r.id ?? roundIndex + 1} • ${r.date || "DAILY"}`;
+      document.getElementById("tier-badge").textContent = r.difficulty || "CLASSIFIED";
+      document.getElementById("dossier").classList.toggle("top-secret", r.difficulty === "TOP SECRET");
+      document.getElementById("tier-badge").classList.toggle("top-secret", r.difficulty === "TOP SECRET");
+      document.getElementById("round-cap-pill").textContent = `SOLVE: +${payout} PTS`;
+      document.getElementById("state-label").textContent = finished ? lastOutcome : "ACTIVE";
+      document.getElementById("strikes-label").textContent = `Strikes: ${strikes} / ${MAX_STRIKES}`;
+      document.getElementById("redacted-count").textContent = `Bars left: ${barsLeft}`;
+      document.getElementById("payout-preview").textContent =
+        intelLeft === MAX_INTEL && strikes === 0
+          ? `Solve payout: +${payout} PTS (includes +25 Clean Sweep)`
+          : `Solve payout: +${payout} PTS`;
+      document.getElementById("pattern-bar").textContent = formatShape(r.answer);
+
+      renderDots();
       renderPills();
 
-      document.getElementById("dossier").classList.toggle("top-secret", isTopSecret);
-      document.getElementById("tier-badge").classList.toggle("top-secret", isTopSecret);
-      document.getElementById("tier-badge").textContent = r.difficulty || "CLASSIFIED";
-      document.getElementById("case-meta").textContent = `CASE #${r.id ?? roundIndex + 1} • ${r.date || "DAILY"}`;
+      document.getElementById("hint-btn").disabled = finished || hintUsed || intelLeft <= 0;
+      const letters = answerLetters(r.answer);
+      document.getElementById("ping-btn").disabled = finished || intelLeft <= 0 || pingedPositions.size >= letters.length;
+      document.getElementById("concede-btn").disabled = finished;
+      document.getElementById("guess-input").disabled = finished;
+      document.querySelector(".submit-btn").disabled = finished;
 
-      const pill = document.getElementById("score-pill");
-      pill.textContent = `${pts} PTS • ${rankFor(pts)}`;
-      pill.classList.toggle("negative", pts < 0);
+      const tray = document.getElementById("intel-tray");
+      tray.innerHTML = "";
+      if (hintUsed) {
+        const chip = document.createElement("div");
+        chip.className = "intel-chip";
+        chip.textContent = `WIRETAP: ${r.hint || "No hint recorded."}`;
+        tray.appendChild(chip);
+      }
+      if (pingedPositions.size > 0) {
+        const chip = document.createElement("div");
+        chip.className = "intel-chip pattern";
+        chip.textContent = formatShape(r.answer);
+        tray.appendChild(chip);
+      }
 
-      document.getElementById("wrong-label").textContent = `Wrong guesses: ${wrongGuesses} (-${WRONG_COST} pts each)`;
-      document.getElementById("state-label").textContent = finished ? lastOutcome : "ACTIVE";
-
-      const hintBtn = document.getElementById("hint-btn");
-      hintBtn.disabled = hintUsed || finished;
-      hintBtn.textContent = hintUsed ? `HINT DECLASSIFIED (-${HINT_COST} PTS)` : `DECLASSIFY HINT (-${HINT_COST} PTS)`;
-
-      const revealAllBtn = document.getElementById("reveal-all-btn");
-      revealAllBtn.disabled = keptRedacted === 0 || finished;
-      revealAllBtn.textContent = keptRedacted === 0 ? "ALL WORDS REVEALED" : `REVEAL ALL (-${remCost} PTS)`;
-
-      const hintBox = document.getElementById("hint-box");
-      hintBox.classList.toggle("hidden", !hintUsed);
-      hintBox.textContent = `HINT: ${r.hint || "No hint recorded."}`;
+      const log = document.getElementById("guess-log");
+      log.innerHTML = "";
+      guesses.forEach(g => {
+        const tag = document.createElement("span");
+        tag.className = `guess-tag ${g.warm ? "warm" : ""}`;
+        tag.textContent = g.warm ? `${g.text} (close)` : g.text;
+        log.appendChild(tag);
+      });
 
       const container = document.getElementById("riddle-text");
       container.innerHTML = "";
@@ -439,7 +481,7 @@
         }
 
         const isFree = freeIndices.has(idx);
-        const isOpen = paidRevealed.has(idx) || finished;
+        const isOpen = revealedIndices.has(idx) || finished;
 
         if (isFree) {
           const span = document.createElement("span");
@@ -452,17 +494,14 @@
           span.textContent = word;
           wrap.appendChild(span);
         } else {
-          const cost = costFor(r, idx);
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = `redact-bar cost-${cost}`;
-          btn.textContent = `-${cost}`;
-          btn.title = `Reveal word for -${cost} pts`;
-          btn.addEventListener("click", () => {
-            if (finished) return;
-            paidRevealed.add(idx);
-            render();
-          });
+          btn.className = "redact-bar";
+          btn.dataset.idx = String(idx);
+          btn.style.width = `${Math.max(38, word.length * 10 + 14)}px`;
+          btn.textContent = "■".repeat(Math.min(6, Math.max(2, Math.ceil(word.length / 2))));
+          btn.title = intelLeft > 0 ? "Scan word (1 Intel) — reveals duplicates" : "No Intel left — guess to solve";
+          btn.addEventListener("click", () => cascadeReveal(idx));
           wrap.appendChild(btn);
         }
 
@@ -475,19 +514,81 @@
 
         container.appendChild(wrap);
       });
-
-      document.getElementById("redacted-count").textContent = `Kept redacted: ${keptRedacted} / ${totalPaidSlots}`;
-      document.getElementById("surrender-btn").disabled = finished;
-      document.getElementById("guess-input").disabled = finished;
-      document.querySelector(".submit-btn").disabled = finished;
     }
 
-    function startRound(idx, startingPts) {
+    function cascadeReveal(startIdx) {
+      if (finished || intelLeft <= 0 || freeIndices.has(startIdx) || revealedIndices.has(startIdx)) return;
+      const r = runRiddles[roundIndex];
+      const words = tokensOf(r.riddle);
+      const targetNorm = norm(splitToken(words[startIdx]).word);
+
+      const matches = [];
+      words.forEach((raw, i) => {
+        if (!freeIndices.has(i) && !revealedIndices.has(i) && norm(splitToken(raw).word) === targetNorm) {
+          matches.push(i);
+        }
+      });
+
+      intelLeft -= 1;
+      matches.forEach(i => revealedIndices.add(i));
+      render();
+
+      matches.forEach((i, step) => {
+        const el = document.querySelector(`.redact-bar[data-idx="${i}"]`);
+        if (el) {
+          setTimeout(() => el.classList.add("cascade"), step * 65);
+        }
+      });
+    }
+
+    function finishRound(outcome, earned) {
+      finished = true;
+      lastOutcome = outcome;
+      roundScores[roundIndex] = earned;
+      bankTotal += earned;
+
+      const spent = MAX_INTEL - intelLeft;
+      const symbol = outcome === "SOLVED" ? (spent === 0 && strikes === 0 ? "🟨" : "🟩") : "⬛";
+      roundReceipts[roundIndex] = symbol;
+
+      const r = runRiddles[roundIndex];
+      const banner = document.getElementById("status-banner");
+      const nextRow = document.getElementById("next-round-row");
+      const nextBtn = document.getElementById("next-round-btn");
+      const copyBtn = document.getElementById("copy-card-btn");
+
+      if (roundIndex < TOTAL_ROUNDS - 1) {
+        banner.className = outcome === "SOLVED" ? "status-banner win" : "status-banner lose";
+        banner.textContent = outcome === "SOLVED"
+          ? `DECLASSIFIED (+${earned} PTS) — Answer: ${r.answer}. Run Bank: ${bankTotal} PTS.`
+          : `CONCEDED (0 PTS) — Answer: ${r.answer}. Run Bank stays ${bankTotal} PTS.`;
+        nextBtn.textContent = `Next Round (${roundIndex + 2} / 3) →`;
+        nextBtn.classList.remove("hidden");
+        copyBtn.classList.add("hidden");
+      } else {
+        const prevBest = Number(localStorage.getItem("redact_best_run") ?? "-1");
+        if (bankTotal > prevBest) localStorage.setItem("redact_best_run", String(bankTotal));
+        const streak = Number(localStorage.getItem("redact_streak") || "0") + (bankTotal >= 120 ? 1 : 0);
+        localStorage.setItem("redact_streak", String(streak));
+        updateHeaderStats();
+
+        banner.className = "status-banner win";
+        banner.textContent = `RUN COMPLETE — Final Bank: ${bankTotal} PTS (${rankForRun(bankTotal)}). Rounds: ${roundScores.map(s => `+${s}`).join(" · ")}.`;
+        nextBtn.classList.add("hidden");
+        copyBtn.classList.remove("hidden");
+      }
+
+      nextRow.classList.remove("hidden");
+      render();
+    }
+
+    function startRound(idx) {
       roundIndex = idx;
-      carryScore = startingPts;
-      paidRevealed = new Set();
+      intelLeft = MAX_INTEL;
       hintUsed = false;
-      wrongGuesses = 0;
+      pingedPositions = new Set();
+      strikes = 0;
+      guesses = [];
       finished = false;
       lastOutcome = "";
       seedFreeWords(runRiddles[roundIndex]);
@@ -501,48 +602,6 @@
       render();
     }
 
-    function finishRound(outcome, answerText) {
-      finished = true;
-      lastOutcome = outcome;
-      const r = runRiddles[roundIndex];
-      const finalPts = liveTotalScore(r);
-      roundScores[roundIndex] = finalPts;
-      roundStates[roundIndex] = outcome;
-
-      const banner = document.getElementById("status-banner");
-      const nextRow = document.getElementById("next-round-row");
-      const nextBtn = document.getElementById("next-round-btn");
-      const copyBtn = document.getElementById("copy-card-btn");
-
-      const outcomeText = outcome === "SOLVED"
-        ? `SOLVED (+${SOLVE_BONUS} PTS)`
-        : `SURRENDERED (-${SURRENDER_COST} PTS)`;
-
-      if (roundIndex < TOTAL_ROUNDS - 1) {
-        banner.className = outcome === "SOLVED" ? "status-banner win" : "status-banner lose";
-        banner.textContent = `${outcomeText} — Answer: ${answerText}. Carried-over total: ${finalPts} PTS.`;
-        nextBtn.textContent = `Advance to Round ${roundIndex + 2} →`;
-        nextBtn.classList.remove("hidden");
-        copyBtn.classList.add("hidden");
-      } else {
-        const prevBest = Number(localStorage.getItem("redact_best_total") ?? "-999999");
-        if (finalPts > prevBest) {
-          localStorage.setItem("redact_best_total", String(finalPts));
-        }
-        const streak = Number(localStorage.getItem("redact_streak") || "0") + (finalPts >= 0 ? 1 : 0);
-        localStorage.setItem("redact_streak", String(streak));
-        updateBestLabel();
-
-        banner.className = finalPts >= 0 ? "status-banner win" : "status-banner lose";
-        banner.textContent = `3-ROUND DEBRIEF (${outcomeText}) — Answer: ${answerText}. Final Total: ${finalPts} PTS (${rankFor(finalPts)}). Rounds: ${roundScores.join(" → ")}.`;
-        nextBtn.classList.add("hidden");
-        copyBtn.classList.remove("hidden");
-      }
-
-      nextRow.classList.remove("hidden");
-      render();
-    }
-
     function buildRunSet(sourceList) {
       const clean = Array.isArray(sourceList) ? sourceList.filter(item => item && item.riddle && item.answer) : [];
       const today = new Date().toISOString().slice(0, 10);
@@ -551,13 +610,10 @@
         const bToday = b.date === today ? -1 : 0;
         return aToday - bToday || String(b.date || "").localeCompare(String(a.date || ""));
       });
-
       const picked = ordered.slice(0, TOTAL_ROUNDS);
       for (const fb of FALLBACK_BANK) {
         if (picked.length >= TOTAL_ROUNDS) break;
-        if (!picked.some(p => norm(p.answer) === norm(fb.answer))) {
-          picked.push(fb);
-        }
+        if (!picked.some(p => norm(p.answer) === norm(fb.answer))) picked.push(fb);
       }
       return picked.map((item, i) => ({ ...item, id: item.id ?? i + 1 }));
     }
@@ -578,25 +634,35 @@
       }
 
       runRiddles = buildRunSet(sourceData);
+      bankTotal = 0;
       roundScores = [null, null, null];
-      roundStates = [null, null, null];
-      updateBestLabel();
-      startRound(0, STARTING_SCORE);
+      roundReceipts = ["⬛", "⬛", "⬛"];
+      updateHeaderStats();
+      startRound(0);
     }
 
     document.getElementById("hint-btn").addEventListener("click", () => {
-      if (hintUsed || finished) return;
+      if (finished || hintUsed || intelLeft <= 0) return;
+      intelLeft -= 1;
       hintUsed = true;
       render();
     });
 
-    document.getElementById("reveal-all-btn").addEventListener("click", () => {
-      if (finished) return;
-      const r = runRiddles[roundIndex];
-      tokensOf(r.riddle).forEach((_, idx) => {
-        if (!freeIndices.has(idx)) paidRevealed.add(idx);
-      });
+    document.getElementById("ping-btn").addEventListener("click", () => {
+      const letters = answerLetters(runRiddles[roundIndex].answer);
+      if (finished || intelLeft <= 0 || pingedPositions.size >= letters.length) return;
+      for (let i = 0; i < letters.length; i++) {
+        if (!pingedPositions.has(i)) {
+          pingedPositions.add(i);
+          break;
+        }
+      }
+      intelLeft -= 1;
       render();
+    });
+
+    document.getElementById("concede-btn").addEventListener("click", () => {
+      if (!finished) finishRound("CONCEDED", 0);
     });
 
     document.getElementById("guess-form").addEventListener("submit", e => {
@@ -604,45 +670,55 @@
       if (finished) return;
       const r = runRiddles[roundIndex];
       const input = document.getElementById("guess-input");
-      const val = norm(input.value);
+      const rawGuess = input.value.trim();
+      const val = norm(rawGuess);
       if (!val) return;
 
       const accepted = new Set([norm(r.answer), ...(r.acceptedAliases || []).map(norm)]);
       if (accepted.has(val)) {
-        finishRound("SOLVED", r.answer);
+        finishRound("SOLVED", pendingPayout());
+        return;
+      }
+
+      const targetLetters = answerLetters(r.answer);
+      const guessLetters = val.replace(/\s+/g, "").split("");
+      const overlap = guessLetters.some(ch => targetLetters.includes(ch));
+      const warm = guessLetters.length === targetLetters.length || overlap;
+
+      strikes += 1;
+      guesses.push({ text: rawGuess, warm });
+      input.value = "";
+
+      const banner = document.getElementById("status-banner");
+      if (strikes >= MAX_STRIKES) {
+        finishRound("LOCKED OUT", 0);
       } else {
-        wrongGuesses += 1;
-        const banner = document.getElementById("status-banner");
         banner.className = "status-banner err";
-        banner.textContent = `REJECTED — "${input.value}" isn't it (-${WRONG_COST} pts).`;
+        banner.textContent = warm
+          ? `CLOSE SIGNAL — "${rawGuess}" shares length or letter overlap (${MAX_STRIKES - strikes} strikes left).`
+          : `NO MATCH — "${rawGuess}" (${MAX_STRIKES - strikes} strikes left).`;
         render();
       }
     });
 
-    document.getElementById("surrender-btn").addEventListener("click", () => {
-      if (finished) return;
-      finishRound("SURRENDERED", runRiddles[roundIndex].answer);
-    });
-
     document.getElementById("next-round-btn").addEventListener("click", () => {
-      if (roundIndex < TOTAL_ROUNDS - 1) {
-        startRound(roundIndex + 1, roundScores[roundIndex]);
-      }
+      if (roundIndex < TOTAL_ROUNDS - 1) startRound(roundIndex + 1);
     });
 
     document.getElementById("restart-btn").addEventListener("click", () => {
+      bankTotal = 0;
       roundScores = [null, null, null];
-      roundStates = [null, null, null];
-      startRound(0, STARTING_SCORE);
+      roundReceipts = ["⬛", "⬛", "⬛"];
+      updateHeaderStats();
+      startRound(0);
     });
 
     document.getElementById("copy-card-btn").addEventListener("click", async e => {
-      const total = roundScores[TOTAL_ROUNDS - 1];
-      const text = `REDACT 3-ROUND RUN\nTotal: ${total} PTS (${rankFor(total)})\nRounds: ${roundScores.join(" → ")}`;
+      const text = `REDACT 3-ROUND RUN\n${roundReceipts.join(" ")}  ${bankTotal} PTS (${rankForRun(bankTotal)})\nRounds: ${roundScores.map(s => `+${s}`).join(" · ")}`;
       try {
         await navigator.clipboard.writeText(text);
         e.target.textContent = "Copied!";
-        setTimeout(() => { e.target.textContent = "Copy 3-Round Score Card"; }, 1500);
+        setTimeout(() => { e.target.textContent = "Copy Run Receipt"; }, 1500);
       } catch {}
     });
 
